@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 //* Infrastructure
 import './infrastructure/dynamoose/dynamoose.config';
 import { LoggerModule } from './shared/logger/logger.module';
+import { UsersModule } from './modules/users/users.module';
 
 //* Modules
 
@@ -15,6 +16,7 @@ import { LoggerModule } from './shared/logger/logger.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     LoggerModule,
+    UsersModule,
 
   ],
 })

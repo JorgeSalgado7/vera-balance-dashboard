@@ -536,7 +536,6 @@ Está prohibido crear por iniciativa propia:
 - Lookups auxiliares.
 - Estructuras de unicidad.
 - Duplicaciones de datos no documentadas.
-- Persistencia adicional para sesiones o tokens.
 
 Si una funcionalidad requiere persistencia adicional:
 
@@ -577,7 +576,6 @@ No inventar:
 - Códigos de estado.
 - Headers.
 - Cookies.
-- Mecanismos de autenticación.
 - Comportamientos no documentados.
 
 No agregar prefijos ni versionado URI que no estén definidos.
@@ -586,42 +584,26 @@ Los errores deberán respetar el contrato correspondiente.
 
 ---
 
-## 15. Seguridad y autenticación
+## 15. Etapa de desarrollo funcional
 
-La autenticación y autorización son responsabilidades del BAAS.
-
-El MFE únicamente deberá utilizar los mecanismos de autenticación establecidos en los contratos.
+Durante esta etapa, las operaciones HTTP funcionales del BAAS deberán ejecutarse sin exigir credenciales de acceso ni permisos asociados al solicitante.
 
 ### BAAS
 
-Se utilizarán las dependencias definidas en `PROJECT_ARCHITECTURE.md`:
-
-- `@nestjs/authentication`, sujeto a verificación de disponibilidad y compatibilidad.
-- `@nestjs/jwt`.
-
-No sustituir silenciosamente dependencias establecidas.
-
-Las contraseñas deberán almacenarse mediante hashes seguros.
-
-No exponer contraseñas ni hashes.
-
-Los únicos roles permitidos son `admin` y `therapist`.
-
-La autorización deberá validar los permisos correspondientes al rol, estado del usuario y relación con el recurso, conforme a `docs/DEFINITIONS.md` y OpenAPI.
-
-El administrador tendrá acceso global sujeto a las restricciones de cada operación. El terapeuta tendrá acceso a sus procesos terapéuticos y a los pacientes, registros y tareas relacionados, conforme a las reglas funcionales documentadas.
-
-No utilizar identificadores de clínicas para determinar permisos. No inventar mecanismos de acceso para pacientes sin proceso terapéutico cuando la documentación no resuelva ese caso; reportar el bloqueo correspondiente.
-
-Domain y Application no deberán depender directamente de bibliotecas concretas de autenticación.
+- No condicionar las operaciones funcionales a la identidad, rol o relación del solicitante con el recurso.
+- Conservar los roles `admin` y `therapist` como atributos funcionales.
+- Mantener las validaciones de negocio y la integridad referencial.
+- Las contraseñas deberán almacenarse mediante hashes seguros.
+- No exponer contraseñas, hashes ni códigos de recuperación.
+- Mantener las operaciones del módulo Auth conforme a sus contratos específicos en OpenAPI, sin exigir su uso previo para consumir los demás módulos.
 
 ### MFE
 
-- No implementar mecanismos de autenticación no documentados.
-- No exponer credenciales.
-- No almacenar secretos del backend.
-- No asumir que ocultar una acción visual sustituye la autorización backend.
-- Respetar los mecanismos de sesión y tokens definidos en OpenAPI.
+- Consumir las operaciones funcionales directamente conforme a OpenAPI.
+- No condicionar las solicitudes funcionales a una sesión de usuario.
+- No exponer credenciales ni almacenar secretos del backend.
+
+Esta etapa se limita a un entorno de desarrollo aislado con datos ficticios. Antes de utilizar información clínica real o desplegar en producción deberán incorporarse controles de acceso adecuados.
 
 ---
 
@@ -892,7 +874,9 @@ Al terminar:
 14. Confirmar que no se modificó documentación protegida.
 15. Identificar dependencias y acciones manuales pendientes.
 
-Confirmar que no se introdujeron relaciones con clínicas, roles obsoletos ni persistencia de tipos de terapia. Cuando corresponda, verificar que el catálogo se consume desde el BAAS y que los permisos se determinan mediante las relaciones documentadas.
+Confirmar que no se introdujeron relaciones con clínicas, roles obsoletos ni persistencia de tipos de terapia. Cuando corresponda, verificar que el catálogo se consume desde el BAAS y que las relaciones funcionales respetan las definiciones documentadas.
+
+Confirmar que las operaciones HTTP funcionales no requieren credenciales de acceso ni permisos del solicitante durante esta etapa.
 
 No presentar una implementación con funcionalidades pendientes como completamente terminada.
 

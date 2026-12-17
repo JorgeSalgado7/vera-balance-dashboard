@@ -1,5 +1,3 @@
-import { HomeworkErrorTranslator } from '../../modules/homeworks/presentation/http/errors/homework-error.translator'
-import { RecordErrorTranslator } from '../../modules/records/presentation/http/errors/record-error.translator'
 import {
   ArgumentsHost,
   Catch,
@@ -12,10 +10,6 @@ import { HttpProblem } from './http-problem.util'
 
 
 //* Modules imports
-import { TherapeuticProcessErrorTranslator } from '../../modules/therapeutic-processes/presentation/http/errors/therapeutic-process-error.translator'
-import { PatientErrorTranslator } from '../../modules/patients/presentation/http/errors/patient-error.translator'
-import { AuthErrorTranslator } from '../../modules/auth/presentation/http/errors/auth-error.translator'
-import { UserErrorTranslator } from '../../modules/users/presentation/http/errors/user-error.translator'
 
 
 type ErrorTranslator = { translate(error: unknown, instance: string): never | void }
@@ -36,14 +30,7 @@ type HttpExceptionResponse = {
 }
 
 //* List error translators
-const errorTranslators: ErrorTranslator[] = [
-	UserErrorTranslator,
-  PatientErrorTranslator,
-  TherapeuticProcessErrorTranslator,
-  RecordErrorTranslator,
-  HomeworkErrorTranslator,
-  AuthErrorTranslator,
-]
+const errorTranslators: ErrorTranslator[] = []
 
 @Catch()
 export class HttpProblemFilter implements ExceptionFilter {

@@ -16,9 +16,11 @@ Toda la información registrada en el sistema pertenecerá a Vera Balance.
 
 No será necesario registrar, administrar ni relacionar clínicas con las entidades del sistema.
 
+Durante la etapa inicial de desarrollo se priorizará la implementación funcional del BAAS y MFE, la persistencia, las reglas de negocio y la integración entre ambas aplicaciones.
+
 ---
 
-## 2. Roles y permisos
+## 2. Roles de usuario
 
 El sistema contará exclusivamente con los siguientes roles:
 
@@ -27,41 +29,25 @@ El sistema contará exclusivamente con los siguientes roles:
 
 ### 2.1 Administrador (`admin`)
 
-- Tiene acceso a toda la información del sistema.
-- Tiene acceso a todos los endpoints, respetando las restricciones particulares de cada operación.
-- Puede consultar, crear, editar y eliminar información, de acuerdo con las operaciones disponibles.
-- Puede administrar usuarios y terapeutas.
-- Puede administrar todos los pacientes.
-- Puede administrar todos los procesos terapéuticos.
-- Puede administrar todos los registros de sesión.
-- Puede administrar todas las tareas terapéuticas.
-- Puede consultar el catálogo de tipos de terapia.
-- Es el único rol autorizado para modificar el correo electrónico de un usuario.
+Representa a un usuario administrativo de Vera Balance.
 
 ### 2.2 Terapeuta (`therapist`)
 
-- Puede consultar, crear y editar pacientes y procesos terapéuticos relacionados con él.
-- Puede consultar y registrar información de las sesiones de sus procesos terapéuticos.
-- Puede asignar tareas relacionadas con dichas sesiones.
-- Puede consultar el catálogo de tipos de terapia.
-- No puede acceder a pacientes, procesos, registros o tareas que no estén relacionados con él.
-- No cuenta con permisos de eliminación de pacientes o procesos terapéuticos.
-- No puede administrar otros usuarios del sistema.
-- No puede modificar su correo electrónico ni el de otros usuarios.
+Representa a un profesional encargado de realizar y dar seguimiento a los procesos terapéuticos.
 
-### 2.3 Regla general de autorización
+Los usuarios con este rol podrán relacionarse con procesos terapéuticos.
 
-Los permisos deberán validarse en el backend según el rol del usuario y su relación con el recurso solicitado.
+### 2.3 Reglas generales
 
-El administrador tendrá acceso global a la información del sistema, respetando las reglas particulares de cada operación.
-
-El terapeuta tendrá acceso exclusivamente a la información relacionada con los procesos terapéuticos que tenga asignados.
-
-El acceso a pacientes, registros de sesión y tareas deberá determinarse mediante su relación con los procesos terapéuticos correspondientes.
-
-No se utilizarán identificadores de clínicas ni mecanismos de segmentación multi-tenant para determinar los permisos.
-
-El hecho de que una opción esté oculta en la interfaz no sustituye la validación de permisos.
+- Cada usuario tendrá un único rol.
+- Los roles deberán almacenarse en inglés y minúsculas.
+- El rol `therapist` permitirá identificar a los usuarios que pueden relacionarse con procesos terapéuticos.
+- Los roles forman parte del modelo funcional de usuarios.
+- Los roles no determinarán restricciones de acceso a los endpoints durante la etapa inicial de desarrollo.
+- Las operaciones HTTP deberán ejecutarse sin requerir tokens de acceso ni validaciones de permisos por usuario.
+- No se deberán implementar restricciones de acceso basadas en el usuario que realiza la solicitud.
+- Las validaciones de negocio y la integridad de las relaciones deberán mantenerse.
+- Los endpoints sin protección deberán utilizarse exclusivamente en un entorno de desarrollo aislado y con información ficticia.
 
 ---
 
@@ -182,7 +168,6 @@ El catálogo inicial estará compuesto por:
 - Cada tipo de terapia tendrá un identificador único, estático y permanente.
 - Los identificadores no deberán modificarse mientras existan procesos terapéuticos relacionados con ellos.
 - Los nombres e iconos podrán modificarse mediante la configuración del BAAS sin modificar los identificadores.
-- El catálogo estará disponible para todos los usuarios autenticados.
 - El MFE deberá obtener el catálogo mediante el endpoint `GET /therapy-types`.
 - El endpoint devolverá los tipos de terapia directamente desde la configuración del BAAS.
 - No se realizarán consultas a DynamoDB para obtener los tipos de terapia.
@@ -320,7 +305,7 @@ Un paciente representa a una persona registrada en Vera Balance.
 
 Los pacientes serán entidades independientes de los terapeutas y de los procesos terapéuticos.
 
-### Reglas
+### 7.1 Reglas generales
 
 - Cada paciente tendrá su propio registro.
 - Cada paciente tendrá un identificador único.
@@ -333,9 +318,34 @@ Los pacientes serán entidades independientes de los terapeutas y de los proceso
 - No se deberá duplicar el registro de un paciente únicamente porque participe en un nuevo proceso terapéutico.
 - El tipo de terapia no será una propiedad que determine de manera permanente la modalidad de atención del paciente.
 - La relación entre un paciente y un terapeuta se establecerá mediante los procesos terapéuticos.
-- El administrador podrá consultar todos los pacientes registrados.
-- El terapeuta podrá consultar los pacientes relacionados con sus procesos terapéuticos, además de los pacientes que registre durante el flujo de creación correspondiente.
-- Los permisos de acceso deberán validarse desde el BAAS.
+
+### 7.2 Consulta general de pacientes
+
+El sistema permitirá consultar todos los pacientes registrados mediante:
+
+`GET /patients`
+
+La consulta deberá respetar el contrato HTTP definido en OpenAPI y los patrones de acceso documentados en `DB.md`.
+
+### 7.3 Consulta de pacientes por terapeuta
+
+El sistema permitirá consultar los pacientes relacionados con un terapeuta mediante:
+
+`GET /patients/therapists/{therapistId}`
+
+Reglas:
+
+- La consulta pertenece al módulo Patients.
+- El identificador del terapeuta se recibirá como parámetro de la ruta.
+- El terapeuta deberá existir en el sistema y tener el rol `therapist`.
+- Los pacientes relacionados se obtendrán mediante los procesos terapéuticos asignados al terapeuta.
+- Un paciente relacionado con múltiples procesos del mismo terapeuta deberá aparecer una sola vez en el resultado.
+- No se almacenará directamente el identificador del terapeuta dentro del paciente.
+- No se crearán relaciones adicionales de persistencia para resolver esta consulta.
+- La implementación deberá utilizar los patrones de acceso establecidos en `DB.md`.
+- No se utilizarán operaciones `Scan`.
+
+La consulta representa una búsqueda funcional por relación entre entidades.
 
 ---
 
@@ -372,8 +382,6 @@ El tipo de terapia estará relacionado mediante su identificador estático defin
 - Un proceso terapéutico deberá existir antes de registrar sesiones.
 - Los registros de sesión deberán estar relacionados con un proceso terapéutico existente.
 - Las tareas relacionadas con el proceso terapéutico deberán pertenecer a uno de sus registros de sesión.
-- El administrador podrá consultar todos los procesos terapéuticos.
-- El terapeuta únicamente podrá acceder a los procesos terapéuticos que tenga asignados.
 - La relación de pacientes con los procesos terapéuticos deberá permitir que un mismo paciente participe en múltiples procesos sin duplicar su información personal.
 
 ### 8.3 Cantidad de pacientes por tipo de terapia
@@ -417,9 +425,6 @@ Cada registro representa una sesión correspondiente al seguimiento del proceso 
 - Los registros pueden crearse durante o al finalizar la sesión.
 - Cada registro podrá contener información de la sesión.
 - Un registro puede tener cero o más tareas asociadas.
-- Los permisos de acceso estarán determinados por el proceso terapéutico al que pertenece.
-- El administrador podrá consultar todos los registros de sesión.
-- El terapeuta únicamente podrá acceder a los registros de sesión de sus procesos terapéuticos.
 - No se podrán registrar sesiones para procesos terapéuticos inexistentes.
 - La información del terapeuta, pacientes y tipo de terapia estará determinada por el proceso terapéutico correspondiente.
 
@@ -456,9 +461,6 @@ Las tareas representan actividades indicadas durante una sesión terapéutica.
 - La asignación de tareas será opcional.
 - Una sesión podrá finalizar sin tareas registradas.
 - Las tareas deberán mantenerse asociadas a la sesión en la que fueron indicadas.
-- El acceso a las tareas estará determinado por los permisos sobre el proceso terapéutico correspondiente.
-- El administrador podrá consultar todas las tareas.
-- El terapeuta únicamente podrá acceder a las tareas relacionadas con sus procesos terapéuticos.
 - No se podrán registrar tareas para registros de sesión inexistentes.
 - El identificador del proceso terapéutico de una tarea deberá coincidir con el proceso terapéutico al que pertenece su registro de sesión.
 
@@ -493,32 +495,36 @@ Las tareas representan actividades indicadas durante una sesión terapéutica.
 25. Las tareas siempre pertenecerán a un registro de sesión.
 26. Las tareas estarán relacionadas con el proceso terapéutico mediante su registro de sesión.
 27. Las tareas serán opcionales.
-28. El administrador tendrá acceso global a la información del sistema, respetando las restricciones particulares de cada operación.
-29. El terapeuta accederá exclusivamente a sus pacientes, procesos, registros y tareas relacionados, considerando el flujo de registro de nuevos pacientes.
-30. La autorización deberá aplicarse desde el backend.
-31. Los valores de los roles y estatus deberán mantenerse en inglés y minúsculas.
-32. El MFE será responsable de presentar las etiquetas correspondientes en español.
-33. Las funcionalidades del MVP deberán priorizar el flujo completo de atención terapéutica.
+28. Los valores de los roles y estatus deberán mantenerse en inglés y minúsculas.
+29. El MFE será responsable de presentar las etiquetas correspondientes en español.
+30. Las funcionalidades del MVP deberán priorizar el flujo completo de atención terapéutica.
+31. Las operaciones HTTP no requerirán tokens de acceso durante la etapa inicial de desarrollo.
+32. Las operaciones HTTP no estarán condicionadas por el rol del usuario que realiza la solicitud.
+33. Las validaciones de negocio deberán ejecutarse independientemente del usuario que realiza la solicitud.
+34. Las consultas por terapeuta, paciente, proceso terapéutico o registro deberán representar relaciones funcionales entre entidades.
+35. Todas las operaciones deberán respetar los contratos definidos en OpenAPI.
+36. Todas las operaciones de persistencia deberán respetar las definiciones establecidas en `DB.md`.
+37. La ausencia temporal de controles de acceso no elimina las validaciones de datos ni las reglas de integridad referencial.
 
 ---
 
 ## 12. Alcance funcional inicial
 
-La primera versión operativa de Vera Balance deberá permitir:
+La primera versión funcional de Vera Balance deberá permitir:
 
-- Autenticar usuarios y aplicar permisos según su rol.
 - Administrar usuarios y terapeutas.
 - Consultar el catálogo de tipos de terapia.
 - Registrar y consultar pacientes.
 - Actualizar la información de pacientes.
+- Consultar pacientes relacionados con un terapeuta.
 - Crear y administrar procesos terapéuticos.
 - Relacionar pacientes y terapeutas con procesos terapéuticos.
 - Reutilizar pacientes existentes en nuevos procesos terapéuticos.
 - Registrar sesiones de los procesos.
 - Registrar tareas opcionales por sesión.
 - Consultar el historial de atención terapéutica.
-- Consultar la información correspondiente según los permisos de cada usuario.
 - Recuperar y actualizar contraseñas de usuarios mediante los flujos correspondientes.
+- Consumir las operaciones HTTP documentadas sin requerir tokens de acceso durante el desarrollo.
 
 ### 12.1 Funcionalidades fuera del alcance
 
@@ -537,20 +543,44 @@ No forman parte del alcance del sistema:
 - Planes de contratación SaaS.
 - Administración de organizaciones externas.
 
-El objetivo del MVP será permitir la operación real de Vera Balance y validar los flujos principales de atención terapéutica antes de incorporar funcionalidades adicionales.
+### 12.2 Alcance de la etapa inicial de desarrollo
+
+Durante esta etapa no se deberán implementar:
+
+- Protección de endpoints mediante tokens de acceso.
+- Guards destinados a exigir tokens para consumir operaciones HTTP.
+- Validaciones de acceso basadas en roles.
+- Restricciones de acceso basadas en la identidad del usuario que realiza la solicitud.
+- Restricciones de acceso basadas en la pertenencia de un recurso a un terapeuta.
+
+Los roles y las relaciones entre entidades deberán conservarse como parte del modelo funcional.
+
+Los endpoints deberán ejecutar sus operaciones a partir de los parámetros y datos establecidos en sus contratos HTTP.
+
+Las funcionalidades existentes del módulo Auth deberán respetar sus contratos específicos definidos en OpenAPI, sin convertirse en una dependencia obligatoria para consumir los demás módulos.
+
+El objetivo de esta etapa será completar el desarrollo funcional de Vera Balance y validar los flujos principales de atención terapéutica.
+
+La utilización de datos reales y la puesta en producción requerirán incorporar previamente los controles de autenticación, autorización y protección de información clínica correspondientes.
 
 ---
 
 ## 13. Recuperación de contraseña
 
 - `POST /auth/forgot-password` recibe un email y devuelve el mismo mensaje genérico, exista o no el usuario.
-- La consulta, generación, persistencia y entrega se procesan en segundo plano. Los fallos internos de ese procesamiento no cambian la respuesta pública ni exponen el email o código en logs.
-- Se reutiliza la consulta por email del módulo Users. Los correos se envían a la dirección registrada, mediante Resend.
+- La consulta, generación, persistencia y entrega se procesan en segundo plano.
+- Los fallos internos de ese procesamiento no cambian la respuesta pública ni exponen el email o código en logs.
+- Se reutiliza la consulta por email del módulo Users.
+- Los correos se envían a la dirección registrada, mediante Resend.
 - El código tiene seis dígitos, dura cinco minutos y es de un solo uso para restablecer la contraseña de ese usuario.
 - El hash del código y su fecha de vencimiento se guardan en el item `USER`, según `DB.md`.
-- Cada emisión reemplaza el código anterior. No existe un límite de solicitudes en la aplicación.
-- La solicitud no cambia la contraseña ni crea una sesión autenticada.
-- El flujo de restablecimiento deberá rechazar códigos vencidos, sustituidos o consumidos y consumir el código vigente al cambiar la contraseña.
+- Cada emisión reemplaza el código anterior.
+- No existe un límite de solicitudes en la aplicación durante esta etapa de desarrollo.
+- La solicitud no cambia la contraseña.
+- El flujo de restablecimiento deberá rechazar códigos vencidos, sustituidos o consumidos.
+- El código vigente deberá consumirse al cambiar la contraseña.
+- Las contraseñas deberán almacenarse mediante hashes seguros.
+- Las contraseñas, hashes y códigos de recuperación no deberán exponerse en las respuestas HTTP.
 
 ---
 

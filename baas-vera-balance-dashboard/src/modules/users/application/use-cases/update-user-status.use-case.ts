@@ -9,7 +9,7 @@ export class UpdateUserStatusUseCase {
   ) {}
 
   async execute(userId: string, dto: UpdateUserStatusDto): Promise<UpdateUserStatusResponseDto> {
-    if (!['Activo', 'Inactivo'].includes(dto.status)) throw new InvalidUserStatusError()
+    if (!['active', 'inactive'].includes(dto.status)) throw new InvalidUserStatusError()
 
     const user = await this.repository.findById(userId)
     if (!user) throw new UserNotFoundError()

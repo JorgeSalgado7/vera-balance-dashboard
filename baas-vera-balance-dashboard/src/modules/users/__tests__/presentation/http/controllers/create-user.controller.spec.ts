@@ -25,7 +25,7 @@ describe('CreateUserController', () => {
       email: dto.email,
       professional_license: dto.professional_license,
       role: dto.role,
-      status: 'Activo',
+      status: 'active',
       clinic: dto.clinic,
       created_at: '2026-10-28T00:00:00.000Z',
       updated_at: '2026-10-28T00:00:00.000Z',

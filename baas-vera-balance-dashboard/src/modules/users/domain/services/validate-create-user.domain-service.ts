@@ -39,7 +39,7 @@ export class ValidateCreateUserDomainService {
       throw new InvalidUserRoleError()
     }
 
-    if (!['Activo', 'Inactivo'].includes(entity.status)) {
+    if (!['active', 'inactive'].includes(entity.status)) {
       throw new InvalidUserStatusError()
     }
 

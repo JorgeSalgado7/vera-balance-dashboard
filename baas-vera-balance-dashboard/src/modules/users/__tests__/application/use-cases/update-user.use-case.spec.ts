@@ -13,7 +13,7 @@ const user = Object.assign(new UserEntity(), {
   password: 'secret-hash',
   professional_license: '123',
   role: USER_ROLES.THERAPIST,
-  status: 'Inactivo',
+  status: 'inactive',
   clinic: '11111111-1111-4111-8111-111111111111',
   gsi1pk: 'USER',
   gsi1sk: 'USER#id',
@@ -55,7 +55,7 @@ describe('UpdateUserUseCase', () => {
     const result = await useCase.execute(user.pk, { name: ' New ' })
     expect(findById).toHaveBeenCalledWith(user.pk)
     expect(update).toHaveBeenCalledWith(user, { name: 'New' }, expect.any(String))
-    expect(result).toMatchObject({ id: user.pk, name: 'New', email: user.email, status: 'Inactivo', created_at: user.created_at })
+    expect(result).toMatchObject({ id: user.pk, name: 'New', email: user.email, status: 'inactive', created_at: user.created_at })
     expect(Date.parse(result.updated_at)).toBeGreaterThan(Date.parse(user.updated_at))
     expect(user.name).toBe('Original')
     expect(Object.keys(result).sort()).toEqual(['id', 'name', 'email', 'professional_license', 'role', 'status', 'clinic', 'created_at', 'updated_at'].sort())

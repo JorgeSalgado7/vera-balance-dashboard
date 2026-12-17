@@ -5,7 +5,7 @@ import { USER_ROLES } from '../../../../../constants/user-roles.constant'
 describe('UpdateUserStatusUseCase role-independent access', () => {
   const users = { findById: jest.fn() }
   const updater = { updateStatus: jest.fn() }
-  const user = { pk: 'target', clinic: 'clinic-1', role: USER_ROLES.CLINIC, status: 'Activo', updated_at: '2026-01-01T00:00:00.000Z' }
+  const user = { pk: 'target', clinic: 'clinic-1', role: USER_ROLES.CLINIC, status: 'active', updated_at: '2026-01-01T00:00:00.000Z' }
   let useCase: UpdateUserStatusUseCase
 
   beforeEach(async () => {
@@ -22,11 +22,11 @@ describe('UpdateUserStatusUseCase role-independent access', () => {
   })
 
   it.each(Object.values(USER_ROLES))('allows actor role %s to update status in its clinic', async role => {
-    await expect(useCase.execute('target', { status: 'Inactivo' })).resolves.toMatchObject({ status: 'Inactivo' })
+    await expect(useCase.execute('target', { status: 'inactive' })).resolves.toMatchObject({ status: 'inactive' })
     expect(updater.updateStatus).toHaveBeenCalled()
   })
 
   it('updates status without an authenticated actor', async () => {
-    await expect(useCase.execute('target', { status: 'Inactivo' })).resolves.toMatchObject({ status: 'Inactivo' })
+    await expect(useCase.execute('target', { status: 'inactive' })).resolves.toMatchObject({ status: 'inactive' })
   })
 })

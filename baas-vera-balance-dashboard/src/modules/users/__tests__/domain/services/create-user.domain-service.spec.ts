@@ -18,7 +18,7 @@ describe('CreateUserDomainService', () => {
     password: 'hashed-password',
     professional_license: '12345678',
     role: USER_ROLES.THERAPIST,
-    status: 'Activo',
+    status: 'active',
     clinic: clinicId,
     created_at: '2026-10-27T10:00:00.000Z',
     updated_at: '2026-10-27T10:00:00.000Z',
@@ -69,7 +69,7 @@ describe('CreateUserDomainService', () => {
           password: 'hashed-password',
           professional_license: '12345678',
           role: USER_ROLES.THERAPIST,
-          status: 'Activo',
+          status: 'active',
           clinic: clinicId,
           created_at: baseData.created_at,
           updated_at: baseData.updated_at,
@@ -271,7 +271,7 @@ describe('CreateUserDomainService', () => {
       expect(result.role).toBe(role)
     })
 
-    it.each(['Activo', 'Inactivo'] as const)('should preserve status %s', (status) => {
+    it.each(['active', 'inactive'] as const)('should preserve status %s', (status) => {
       const result = service.create({
         ...baseData,
         status,

@@ -13,7 +13,7 @@ const user = Object.assign(new UserEntity(), {
   password: 'sensitive-password-hash',
   professional_license: '123',
   role: USER_ROLES.THERAPIST,
-  status: 'Activo',
+  status: 'active',
   clinic: 'clinic-1',
   gsi1pk: 'USER',
   gsi1sk: `USER#${userId}`,
@@ -47,7 +47,7 @@ describe('GetUserByIdUseCase', () => {
     await module.close()
   })
 
-  it.each(['Activo', 'Inactivo'] as const)('returns user with status %s to the administrator', async (status) => {
+  it.each(['active', 'inactive'] as const)('returns user with status %s to the administrator', async (status) => {
     findById.mockResolvedValue({ ...user, status, clinic: null })
     await expect(useCase.execute(userId)).resolves.toMatchObject({ id: userId, status, clinic: null })
     expect(findById).toHaveBeenCalledWith(userId)

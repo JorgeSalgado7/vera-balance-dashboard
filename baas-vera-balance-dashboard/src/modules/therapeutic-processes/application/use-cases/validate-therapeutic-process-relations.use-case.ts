@@ -14,7 +14,7 @@ export class ValidateTherapeuticProcessRelationsUseCase {
   async execute(entity: TherapeuticProcessEntity, now: string): Promise<ResolveTherapeuticProcessRelationsResponseDto> {
     if (!await this.clinics.execute(entity.clinic)) throw new TherapeuticProcessReferenceNotFoundError('clinic')
     const related = await this.relations.execute([entity])
-    this.domain.execute(related.therapyTypes.find(item => item.id === entity.therapy_type)!.name, related.patients, now)
+    this.domain.execute(entity.therapy_type, related.patients, now)
     return related
   }
 }

@@ -27,7 +27,7 @@ describe('UserModel DynamoDB serialization', () => {
     const service = new CreateUserDomainService(new ValidateCreateUserDomainService())
     const entity = service.create({
       id: '33333333-3333-4333-8333-333333333333', name: 'User', email: 'user@example.com', password: 'hashed-password',
-      professional_license: '123', role: clinic === null ? USER_ROLES.ADMIN : USER_ROLES.THERAPIST, status: 'Activo', clinic,
+      professional_license: '123', role: clinic === null ? USER_ROLES.ADMIN : USER_ROLES.THERAPIST, status: 'active', clinic,
       created_at: '2026-11-02T00:00:00.000Z', updated_at: '2026-11-02T00:00:00.000Z',
     })
     const item = await new UserModel(UserMapper.toPersistence(entity)).toDynamo({ validate: true, required: true })

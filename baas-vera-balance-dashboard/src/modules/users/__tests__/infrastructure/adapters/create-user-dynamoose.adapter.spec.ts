@@ -20,7 +20,7 @@ describe('CreateUserDynamooseAdapter', () => {
       password: 'hashed-password',
       professional_license: '123',
       role: USER_ROLES.THERAPIST,
-      status: 'Activo',
+      status: 'active',
       clinic: 'clinic-1',
       gsi1pk: 'USER',
       gsi1sk: 'USER#user-1',

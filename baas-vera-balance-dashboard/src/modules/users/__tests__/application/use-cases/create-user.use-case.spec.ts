@@ -48,7 +48,7 @@ describe('CreateUserUseCase', () => {
     password: 'hashed-password',
     professional_license: '12345678',
     role: USER_ROLES.THERAPIST,
-    status: 'Activo' as const,
+    status: 'active' as const,
     clinic: clinicId,
     gsi1pk: 'USER',
     gsi1sk: `USER#${userId}`,
@@ -332,7 +332,7 @@ describe('CreateUserUseCase', () => {
         password: 'hashed-password',
         professional_license: '12345678',
         role: USER_ROLES.THERAPIST,
-        status: 'Activo',
+        status: 'active',
         clinic: clinicId,
         created_at: expect.any(String),
         updated_at: expect.any(String),
@@ -463,7 +463,7 @@ describe('CreateUserUseCase', () => {
 
       expect(domain.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          status: 'Activo',
+          status: 'active',
         }),
       )
     })

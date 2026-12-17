@@ -31,7 +31,7 @@ describe('GET /users OpenAPI contract', () => {
     expect(Object.keys(schema.properties).sort()).toEqual([...fields].sort())
     expect([...schema.required].sort()).toEqual([...fields].sort())
     expect(schema.properties.role).toMatchObject({ enum: USER_ROLE_VALUES })
-    expect(schema.properties.status).toMatchObject({ enum: ['Activo', 'Inactivo'] })
+    expect(schema.properties.status).toMatchObject({ enum: ['active', 'inactive'] })
     expect(schema.properties.clinic).toMatchObject({ nullable: true })
     expect(schema.properties.id).toMatchObject({ format: 'uuid' })
     expect(schema.properties.created_at).toMatchObject({ format: 'date-time' })

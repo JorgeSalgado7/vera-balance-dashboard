@@ -84,7 +84,7 @@ const UserSchema = new Schema(
     status: {
       type: String,
       required: true,
-      enum: ['Activo', 'Inactivo'],
+      enum: ['active', 'inactive'],
     },
 
     clinic: {

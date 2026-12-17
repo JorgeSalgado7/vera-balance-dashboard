@@ -45,7 +45,7 @@ describe('UserModel storage contract', () => {
 
   it('constrains roles and statuses and leaves timestamps under application control', () => {
     expect(configured.definition.role.enum).toEqual(USER_ROLE_VALUES)
-    expect(configured.definition.status.enum).toEqual(['Activo', 'Inactivo'])
+    expect(configured.definition.status.enum).toEqual(['active', 'inactive'])
     expect(configured.options).toEqual({ timestamps: false })
   })
 })

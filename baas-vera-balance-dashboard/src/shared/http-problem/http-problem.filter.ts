@@ -14,9 +14,7 @@ import { HttpProblem } from './http-problem.util'
 //* Modules imports
 import { TherapeuticProcessErrorTranslator } from '../../modules/therapeutic-processes/presentation/http/errors/therapeutic-process-error.translator'
 import { PatientErrorTranslator } from '../../modules/patients/presentation/http/errors/patient-error.translator'
-import { ClinicErrorTranslator } from '../../modules/clinics/presentation/http/errors/clinic-error.translator'
 import { AuthErrorTranslator } from '../../modules/auth/presentation/http/errors/auth-error.translator'
-import { TherapyTypeErrorTranslator } from '../../modules/therapy-types/presentation/http/errors/therapy-type-error.translator'
 import { UserErrorTranslator } from '../../modules/users/presentation/http/errors/user-error.translator'
 
 
@@ -40,13 +38,11 @@ type HttpExceptionResponse = {
 //* List error translators
 const errorTranslators: ErrorTranslator[] = [
 	UserErrorTranslator,
-  ClinicErrorTranslator,
   PatientErrorTranslator,
   TherapeuticProcessErrorTranslator,
   RecordErrorTranslator,
   HomeworkErrorTranslator,
   AuthErrorTranslator,
-  TherapyTypeErrorTranslator,
 ]
 
 @Catch()
@@ -75,7 +71,7 @@ export class HttpProblemFilter implements ExceptionFilter {
       return this.handleHttpException(response,  exception,  instance)
     }
 
-    console.error('ERROR:', exception)
+    console.error('Unexpected HTTP error')
 
     return this.sendProblem(response, HttpProblem.internal('An unexpected error has occurred. Please try again later.', instance), instance)
   }
@@ -101,7 +97,7 @@ export class HttpProblemFilter implements ExceptionFilter {
     const rawResponse = exception.getResponse()
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
-      console.error('ERROR:', exception)
+      console.error('HTTP server error')
     }
 
     if (typeof rawResponse === 'string') {

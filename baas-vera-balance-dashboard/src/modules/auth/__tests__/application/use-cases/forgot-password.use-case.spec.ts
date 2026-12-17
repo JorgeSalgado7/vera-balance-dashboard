@@ -8,7 +8,7 @@ import { SetUserPasswordRecoveryUseCase } from '../../../../users/application/us
 import { CreatePasswordRecoveryDomainService } from '../../../domain/services/create-password-recovery.domain-service'
 
 describe('ForgotPasswordUseCase', () => {
-  const user = { pk: 'user-id', name: 'User', email: 'registered@example.com', password: 'password-hash', role: 'therapist', status: 'Activo', clinic: null }
+  const user = { pk: 'user-id', name: 'User', email: 'registered@example.com', password: 'password-hash', role: 'therapist', status: 'active', clinic: null }
   const findByEmail = jest.fn()
   const set = jest.fn()
   const generate = jest.fn()

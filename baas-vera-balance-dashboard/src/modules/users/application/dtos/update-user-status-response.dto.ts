@@ -18,8 +18,8 @@ export class UpdateUserStatusResponseDto {
   @ApiProperty({ enum: USER_ROLE_VALUES })
   role!: UserRole
 
-  @ApiProperty({ enum: ['Activo', 'Inactivo'] })
-  status!: 'Activo' | 'Inactivo'
+  @ApiProperty({ enum: ['active', 'inactive'] })
+  status!: 'active' | 'inactive'
 
   @ApiProperty({ type: String, nullable: true })
   clinic!: string | null

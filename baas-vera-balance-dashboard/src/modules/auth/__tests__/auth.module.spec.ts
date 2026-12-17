@@ -16,7 +16,7 @@ describe('AuthModule', () => {
     const password = await hasher.hash('real password')
     const findByEmail = jest.fn().mockResolvedValue({
       pk: 'user-id', name: 'User', email: 'user@example.com', password,
-      professional_license: '123', role: 'therapist', status: 'Activo', clinic: null,
+      professional_license: '123', role: 'therapist', status: 'active', clinic: null,
       created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z',
     })
     const module = await Test.createTestingModule({ imports: [AuthModule] })

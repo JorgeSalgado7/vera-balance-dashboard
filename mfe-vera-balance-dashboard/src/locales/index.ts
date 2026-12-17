@@ -1,4 +1,3 @@
-import { clinicDetail } from './clinics/clinic-detail'
 import { breadcrumb } from './dashboard/breadcrumb'
 import { header } from './dashboard/header'
 import { sideMenu } from './dashboard/side-menu'
@@ -19,3 +18,4 @@ export const locales = {
     passwordRecovery,
   },
 } as const
+import { clinicDetail } from './clinics/clinic-detail'

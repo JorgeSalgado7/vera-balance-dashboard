@@ -11,7 +11,7 @@ const user = Object.assign(new UserEntity(), {
   password: 'sensitive-hash',
   professional_license: '123',
   role: USER_ROLES.THERAPIST,
-  status: 'Activo',
+  status: 'active',
   clinic: 'clinic-1',
   gsi1pk: 'USER',
   gsi1sk: 'USER#user-1',
@@ -46,14 +46,14 @@ describe('GetUsersUseCase', () => {
   it('returns all clinics, global administrators and both active and inactive users', async () => {
     findAll.mockResolvedValue([
       user,
-      Object.assign(new UserEntity(), user, { pk: 'user-2', clinic: 'clinic-2', status: 'Inactivo' }),
+      Object.assign(new UserEntity(), user, { pk: 'user-2', clinic: 'clinic-2', status: 'inactive' }),
       Object.assign(new UserEntity(), user, { pk: 'admin-1', role: USER_ROLES.ADMIN, clinic: null }),
     ])
     const result = await useCase.execute()
     expect(findAll).toHaveBeenCalledWith()
     expect(result).toHaveLength(3)
-    expect(result[0]).toMatchObject({ id: user.pk, clinic: 'clinic-1', status: 'Activo' })
-    expect(result[1]).toMatchObject({ id: 'user-2', clinic: 'clinic-2', status: 'Inactivo' })
+    expect(result[0]).toMatchObject({ id: user.pk, clinic: 'clinic-1', status: 'active' })
+    expect(result[1]).toMatchObject({ id: 'user-2', clinic: 'clinic-2', status: 'inactive' })
     expect(result[2]).toMatchObject({ id: 'admin-1', clinic: null, role: USER_ROLES.ADMIN })
   })
 

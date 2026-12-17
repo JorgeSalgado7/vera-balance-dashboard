@@ -47,7 +47,7 @@ export class CreateUserUseCase {
       password,
       professional_license: dto.professional_license.trim(),
       role: dto.role,
-      status: 'Activo',
+      status: 'active',
       clinic: dto.clinic ?? null,
       created_at: now,
       updated_at: now,

@@ -30,7 +30,7 @@ describe('ValidateCreateUserDomainService', () => {
       password: 'hashed-password',
       professional_license: '12345678',
       role: USER_ROLES.THERAPIST,
-      status: 'Activo',
+      status: 'active',
       clinic: clinicId,
       gsi1pk: 'USER',
       gsi1sk: 'USER#33333333-3333-4333-8333-333333333333',
@@ -80,7 +80,7 @@ describe('ValidateCreateUserDomainService', () => {
 
     it('should validate an inactive user', () => {
       const entity = createValidEntity({
-        status: 'Inactivo',
+        status: 'inactive',
       })
 
       expect(() => service.execute(entity)).not.toThrow()

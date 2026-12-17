@@ -30,7 +30,7 @@ describe('Password reset composition', () => {
     record = Object.assign(new UserEntity(), {
       pk: 'user-id', sk: 'USER', name: 'User', email: 'user@example.com',
       password: await hasher.hash('original password'), professional_license: '123',
-      role: 'therapist', status: 'Activo', clinic: null,
+      role: 'therapist', status: 'active', clinic: null,
       created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
     })
     // Simulate DynamoDB's atomic compare-and-set; production condition construction has its own real-request tests.

@@ -17,7 +17,7 @@ const user = Object.assign(new UserEntity(), {
   password: 'secret-hash',
   professional_license: '123',
   role: USER_ROLES.THERAPIST,
-  status: 'Activo',
+  status: 'active',
   clinic: '11111111-1111-4111-8111-111111111111',
   gsi1pk: 'USER',
   gsi1sk: 'USER#id',

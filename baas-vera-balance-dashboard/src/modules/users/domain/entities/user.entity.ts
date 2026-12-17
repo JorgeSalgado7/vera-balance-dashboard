@@ -11,7 +11,7 @@ export class UserEntity {
   professional_license!: string
 
   role!: UserRole
-  status!: 'Activo' | 'Inactivo'
+  status!: 'active' | 'inactive'
 
   clinic!: string | null
 

@@ -5,21 +5,21 @@ const child = { birthday: '2020-01-01', guardian: { name: 'Tutor', phone_number:
 const now = '2026-11-12T10:30:00.000Z'
 describe('ValidateTherapyPatientsDomainService', () => {
   const domain = new ValidateTherapyPatientsDomainService()
-  it.each([['Individual', [adult]], ['Pareja', [adult, adult]], ['Familiar', [adult, adult]], ['Familiar', [adult, adult, child]], ['Infantil', [child]]])('accepts documented patient counts for %s', (kind, patients) => {
+  it.each([['individual', [adult]], ['couple', [adult, adult]], ['family', [adult, adult]], ['family', [adult, adult, child]], ['child', [child]]])('accepts documented patient counts for %s', (kind, patients) => {
     expect(() => domain.execute(kind as string, patients as typeof child[], now)).not.toThrow()
   })
-  it.each([['Individual', []], ['Individual', [adult, adult]], ['Pareja', [adult]], ['Pareja', [adult, adult, adult]], ['Familiar', [adult]], ['Infantil', [child, child]]])('rejects invalid counts for %s', (kind, patients) => {
+  it.each([['individual', []], ['individual', [adult, adult]], ['couple', [adult]], ['couple', [adult, adult, adult]], ['family', [adult]], ['child', [child, child]]])('rejects invalid counts for %s', (kind, patients) => {
     expect(() => domain.execute(kind as string, patients as typeof child[], now)).toThrow(InvalidTherapyPatientCountError)
   })
   it('rejects unknown catalog modalities', () => { expect(() => domain.execute('Otra', [adult], now)).toThrow(UnsupportedTherapyTypeError) })
-  it('rejects an adult in Infantil', () => { expect(() => domain.execute('Infantil', [adult], now)).toThrow(InvalidChildTherapyPatientError) })
+  it('rejects an adult in Infantil', () => { expect(() => domain.execute('child', [adult], now)).toThrow(InvalidChildTherapyPatientError) })
   it('calculates age at the eighteenth birthday boundary', () => {
-    expect(() => domain.execute('Infantil', [{ ...child, birthday: '2008-11-13' }], now)).not.toThrow()
-    expect(() => domain.execute('Infantil', [{ ...child, birthday: '2008-11-12' }], now)).toThrow(InvalidChildTherapyPatientError)
+    expect(() => domain.execute('child', [{ ...child, birthday: '2008-11-13' }], now)).not.toThrow()
+    expect(() => domain.execute('child', [{ ...child, birthday: '2008-11-12' }], now)).toThrow(InvalidChildTherapyPatientError)
   })
-  it.each(['Individual', 'Infantil', 'Familiar'])('requires guardian data for a minor in %s', kind => {
-    const patients = [{ ...child, guardian: null }, ...(kind === 'Familiar' ? [adult] : [])]
+  it.each(['individual', 'child', 'family'])('requires guardian data for a minor in %s', kind => {
+    const patients = [{ ...child, guardian: null }, ...(kind === 'family' ? [adult] : [])]
     expect(() => domain.execute(kind, patients, now)).toThrow(MissingTherapyPatientGuardianError)
   })
-  it('uses the tutor contact for Infantil, rejecting a separate patient phone', () => { expect(() => domain.execute('Infantil', [{ ...child, phone_number: '555' }], now)).toThrow(InvalidChildTherapyContactError) })
+  it('uses the tutor contact for Infantil, rejecting a separate patient phone', () => { expect(() => domain.execute('child', [{ ...child, phone_number: '555' }], now)).toThrow(InvalidChildTherapyContactError) })
 })

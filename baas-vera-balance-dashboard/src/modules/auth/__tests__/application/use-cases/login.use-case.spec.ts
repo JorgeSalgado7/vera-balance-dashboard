@@ -7,7 +7,7 @@ import type { LoginUser } from '../../../domain/entities/login-user.entity'
 
 const user: LoginUser = {
   id: '11111111-1111-4111-8111-111111111111', name: 'Usuario', email: 'user@example.com',
-  password: 'stored-hash', professional_license: '123', role: 'therapist', status: 'Activo',
+  password: 'stored-hash', professional_license: '123', role: 'therapist', status: 'active',
   clinic: null, created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z',
 }
 
@@ -57,7 +57,7 @@ describe('LoginUseCase', () => {
   })
 
   it('rejects an inactive user without issuing tokens', async () => {
-    findByEmail.mockResolvedValue({ ...user, pk: user.id, status: 'Inactivo' })
+    findByEmail.mockResolvedValue({ ...user, pk: user.id, status: 'inactive' })
     await expect(useCase.execute({ email: user.email, password: 'password' })).rejects.toThrow(InvalidCredentialsError)
     expect(issue).not.toHaveBeenCalled()
   })

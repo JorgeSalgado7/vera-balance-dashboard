@@ -91,7 +91,7 @@ describe('UsersModule', () => {
     create.mockImplementation(async (entity) => entity)
     const response = await useCase.execute(
       { name: ' User ', email: ' USER@EXAMPLE.COM ', password: 'Password123!', professional_license: ' 123 ', role: USER_ROLES.THERAPIST, clinic: '11111111-1111-4111-8111-111111111111' })
-    expect(response).toMatchObject({ name: 'User', email: 'user@example.com', professional_license: '123', role: USER_ROLES.THERAPIST, status: 'Activo' })
+    expect(response).toMatchObject({ name: 'User', email: 'user@example.com', professional_license: '123', role: USER_ROLES.THERAPIST, status: 'active' })
     expect(response).not.toHaveProperty('password')
     expect(response).not.toHaveProperty('pk')
     expect(create.mock.calls[0][0]).toBeInstanceOf(UserEntity)

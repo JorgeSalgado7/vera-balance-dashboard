@@ -12,7 +12,7 @@ export class CreateUserDomainService {
     password: string
     professional_license: string
     role: UserRole
-    status: 'Activo' | 'Inactivo'
+    status: 'active' | 'inactive'
     clinic?: string | null
     created_at: string
     updated_at: string

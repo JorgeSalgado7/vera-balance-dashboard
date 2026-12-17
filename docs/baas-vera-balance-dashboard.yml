@@ -2,8 +2,9 @@ openapi: 3.1.0
 info:
   title: baas-vera-balance-dashboard
   version: 1.0.0
-  description: 'API REST de uso interno y exclusivo de Vera Balance. Roles: admin (acceso global) y therapist (acceso
-    a sus procesos y entidades relacionadas). Persistencia: DynamoDB Single Table Design, sin Scan.'
+  description: 'API REST de uso interno y exclusivo de Vera Balance. Etapa de desarrollo funcional sin autenticación
+    por token ni autorización por rol o recurso en los endpoints. Uso exclusivo en entorno aislado con datos ficticios.
+    Persistencia: DynamoDB Single Table Design, sin Scan.'
 x-dynamodb-access-patterns:
   table:
     partitionKey: pk
@@ -37,8 +38,6 @@ tags:
 - name: Therapeutic Processes
 - name: Records
 - name: HomeWorks
-security:
-- bearerAuth: []
 paths:
   /auth/login:
     post:
@@ -46,7 +45,6 @@ paths:
       - Auth
       operationId: login
       summary: Iniciar sesión
-      security: []
       requestBody:
         required: true
         content:
@@ -77,17 +75,15 @@ paths:
       responses:
         '204':
           description: Sesión cerrada
-        '401':
-          $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      description: Operación sin token de acceso obligatorio durante esta etapa; no implica revocación de tokens.
   /auth/refresh:
     post:
       tags:
       - Auth
       operationId: refreshSession
       summary: Renovar sesión
-      security: []
       requestBody:
         required: true
         content:
@@ -117,7 +113,6 @@ paths:
         hash y vencimiento en el registro USER de DynamoDB y lo envía mediante Resend al correo registrado. La solicitud
         se procesa en segundo plano y siempre devuelve el mismo mensaje genérico, sin revelar si el correo existe.
         Una nueva emisión reemplaza el código anterior. No hay límite de solicitudes en la aplicación.
-      security: []
       requestBody:
         required: true
         content:
@@ -141,7 +136,6 @@ paths:
       - Auth
       operationId: resetPassword
       summary: Restablecer contraseña
-      security: []
       requestBody:
         required: true
         content:
@@ -167,7 +161,6 @@ paths:
       - Users
       operationId: createUser
       summary: Crear usuario
-      description: Acceso exclusivo de admin.
       requestBody:
         required: true
         content:
@@ -183,10 +176,6 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -196,7 +185,7 @@ paths:
       - Users
       operationId: getUsers
       summary: Obtener usuarios
-      description: Acceso exclusivo de admin. Consulta global mediante GSI1 (gsi1pk = USER).
+      description: Consulta global mediante GSI1 (gsi1pk = USER).
       responses:
         '200':
           description: Usuarios encontrados
@@ -206,10 +195,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /users/{userId}:
@@ -234,15 +219,10 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-      description: 'Admin: cualquier usuario. Therapist: únicamente su propio usuario.'
     patch:
       tags:
       - Users
@@ -263,18 +243,12 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
-      description: 'Admin: cualquier usuario. Therapist: únicamente su propio nombre y cédula profesional. Solo
-        admin puede modificar email o role.'
     delete:
       tags:
       - Users
@@ -285,51 +259,13 @@ paths:
           description: Usuario eliminado
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
-      description: Solo admin. No eliminar terapeutas con procesos relacionados; no realizar eliminación en cascada.
-  /users/{userId}/patients:
-    get:
-      tags:
-      - Users
-      operationId: getTherapistPatients
-      summary: Obtener pacientes del terapeuta
-      description: Admin puede consultar cualquier terapeuta; therapist solo sus propios pacientes. Query GSI3 de
-        procesos y BatchGetItem sin duplicados.
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        description: ID del usuario
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Pacientes encontrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Patient'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+      description: No eliminar terapeutas con procesos relacionados; no realizar eliminación en cascada.
   /users/{userId}/status:
     patch:
       tags:
@@ -358,15 +294,10 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-      description: Solo admin. No puede modificar su propio estatus.
   /users/{userId}/password:
     patch:
       tags:
@@ -395,15 +326,11 @@ paths:
                 $ref: '#/components/schemas/MessageResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-      description: Admin y therapist únicamente pueden cambiar su propia contraseña.
+      description: Valida la contraseña actual del usuario indicado antes de actualizarla.
   /patients:
     post:
       tags:
@@ -425,10 +352,6 @@ paths:
                 $ref: '#/components/schemas/Patient'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -438,8 +361,7 @@ paths:
       - Patients
       operationId: getPatients
       summary: Obtener pacientes
-      description: 'Admin: listado global mediante GSI1. Therapist: pacientes relacionados mediante GSI3 de procesos
-        y BatchGetItem, sin duplicados.'
+      description: Listado global mediante GSI1.
       responses:
         '200':
           description: Pacientes encontrados
@@ -449,10 +371,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Patient'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /patients/{patientId}:
@@ -477,10 +395,6 @@ paths:
                 $ref: '#/components/schemas/Patient'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -505,14 +419,40 @@ paths:
                 $ref: '#/components/schemas/Patient'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /patients/therapists/{therapistId}:
+    get:
+      tags:
+      - Patients
+      operationId: getTherapistPatients
+      summary: Obtener pacientes del terapeuta
+      description: Consulta pacientes relacionados con los procesos del terapeuta mediante GSI3 y BatchGetItem,
+        sin duplicados.
+      parameters:
+      - name: therapistId
+        in: path
+        required: true
+        description: ID del terapeuta
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Pacientes encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Patient'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /therapy-types:
@@ -531,10 +471,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TherapyType'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /therapeutic-processes:
@@ -565,10 +501,6 @@ paths:
                 $ref: '#/components/schemas/TherapeuticProcess'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -580,7 +512,7 @@ paths:
       - Therapeutic Processes
       operationId: getTherapeuticProcesses
       summary: Obtener procesos terapéuticos
-      description: 'Admin: listado global mediante GSI1. Therapist: procesos propios mediante GSI3.'
+      description: Listado global mediante GSI1.
       responses:
         '200':
           description: Procesos encontrados
@@ -590,10 +522,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TherapeuticProcess'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /therapeutic-processes/patients/{patientId}:
@@ -627,10 +555,6 @@ paths:
                   $ref: '#/components/schemas/TherapeuticProcess'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -657,10 +581,6 @@ paths:
                 $ref: '#/components/schemas/TherapeuticProcess'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -690,10 +610,6 @@ paths:
                 $ref: '#/components/schemas/TherapeuticProcess'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -715,10 +631,6 @@ paths:
           description: Proceso eliminado
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -753,10 +665,6 @@ paths:
                 $ref: '#/components/schemas/TherapeuticProcess'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -782,10 +690,6 @@ paths:
                 $ref: '#/components/schemas/Record'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -815,10 +719,6 @@ paths:
                   $ref: '#/components/schemas/Record'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -845,10 +745,6 @@ paths:
                 $ref: '#/components/schemas/Record'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -873,10 +769,6 @@ paths:
                 $ref: '#/components/schemas/Record'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -902,10 +794,6 @@ paths:
                 $ref: '#/components/schemas/Homework'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -935,10 +823,6 @@ paths:
                   $ref: '#/components/schemas/Homework'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -965,10 +849,6 @@ paths:
                 $ref: '#/components/schemas/Homework'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -993,20 +873,11 @@ paths:
                 $ref: '#/components/schemas/Homework'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
 components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
   responses:
     BadRequest:
       description: Solicitud inválida
@@ -1024,7 +895,7 @@ components:
             - field: email
               message: Email format is invalid.
     Unauthorized:
-      description: Autenticación inválida o requerida
+      description: Credenciales o refresh token inválidos en las operaciones de Auth.
       content:
         application/problem+json:
           schema:
@@ -1035,19 +906,6 @@ components:
             status: 401
             instance: /resources
             detail: Authentication is required.
-            errors: []
-    Forbidden:
-      description: Acceso denegado
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ProblemDetails'
-          example:
-            type: https://tools.ietf.org/html/rfc7231#section-6.5.3
-            title: Forbidden.
-            status: 403
-            instance: /resources
-            detail: You do not have permission to access this resource.
             errors: []
     NotFound:
       description: Recurso no encontrado
@@ -1363,7 +1221,6 @@ components:
         email:
           type: string
           format: email
-          description: Solo admin puede modificar este atributo.
       additionalProperties: false
     UpdateUserStatus:
       type: object

@@ -14,7 +14,7 @@ La arquitectura debe favorecer:
 * Escalabilidad por módulos o features.
 * Organización consistente entre backend y frontend.
 
-Estos lineamientos son generales y no deben contener decisiones de dominio específicas de un proyecto.
+Estos lineamientos son generales y no deben contener decisiones de dominio específicas de un proyecto. Las decisiones particulares de Vera Balance Dashboard se establecen en `PROJECT_ARCHITECTURE.md`, `DEFINITIONS.md`, `DB.md` y `baas-vera-balance-dashboard.yml`. No se deberán introducir capacidades multi-tenant ni estructuras de persistencia que dichas fuentes no contemplen.
 
 ---
 
@@ -279,6 +279,17 @@ Las necesidades de persistencia relacionadas con sesiones, credenciales temporal
 
 No deberán introducirse tablas, índices, modelos o estructuras de persistencia no definidos por las fuentes de verdad del proyecto únicamente para resolver una necesidad de implementación.
 
+### Catálogos estáticos de configuración
+
+Cuando las fuentes de verdad establezcan que un catálogo es estático, deberá mantenerse en un archivo de configuración del backend, dentro de Infrastructure del módulo propietario.
+
+* Application accederá al catálogo mediante un contrato interno.
+* Domain no dependerá del archivo JSON ni de mecanismos de lectura de archivos.
+* No se crearán tablas, items, índices ni repositorios DynamoDB para catálogos que no requieran persistencia.
+* Las entidades relacionadas conservarán los identificadores definidos por el catálogo, según el modelo de persistencia aprobado.
+* El frontend consumirá el catálogo mediante el contrato HTTP correspondiente, sin mantener una definición independiente de sus valores.
+* La representación visual de los iconos corresponderá a UI; el backend expondrá únicamente los identificadores de iconos definidos en el contrato.
+
 ---
 
 ## 2.12 Separación de modelos
@@ -516,13 +527,13 @@ src/features/clients/
 ├── infrastructure/
 │   ├── errors/
 │   └── http/
-└── ui/
-    ├── components/
+├── ui/
+│   ├── components/
+│   └── pages/
+└── scss/
     ├── pages/
-    └── scss/
-        ├── pages/
-        ├── components/
-        └── _main-clients.scss
+    ├── components/
+    └── _main-clients.scss
 ```
 
 ---
@@ -835,6 +846,27 @@ Reglas:
 38. Las credenciales sensibles no deberán almacenarse innecesariamente en estado global del frontend.
 39. Una sesión almacenada mediante cookie `HttpOnly` no deberá requerir acceso directo al token desde JavaScript.
 40. Los mecanismos de seguridad concretos deberán seguir las fuentes de verdad específicas de cada proyecto y no inventarse durante la implementación.
+
+41. Antes de crear cualquier función, funcionalidad, componente, hook, caso de uso, servicio, adapter, mapper, repositorio o utilidad, deberá verificarse si ya existe una implementación equivalente en el proyecto.
+42. La búsqueda deberá considerar el comportamiento y la responsabilidad, no únicamente el nombre del archivo o símbolo.
+43. Se deberá reutilizar la implementación existente cuando sea compatible con el contrato, las reglas de negocio y los límites arquitectónicos.
+44. No se permitirá duplicar funcionalidades mediante nombres diferentes ni acceder directamente a infraestructura interna de otro módulo para reutilizar código.
+45. Cada responsabilidad independiente deberá mantenerse en su propio archivo; cada adapter de persistencia u operación HTTP independiente deberá contar con su propia implementación.
+46. Los catálogos estáticos deberán respetar su fuente de verdad y no duplicarse en persistencia o frontend.
+47. Cada feature mantendrá su carpeta `scss` al mismo nivel que `ui`, conforme a la arquitectura del proyecto.
+
+## 6.1 Verificación obligatoria antes de implementar
+
+1. Revisar las fuentes de verdad y delimitar el comportamiento solicitado.
+2. Inspeccionar el código existente, incluyendo módulos, features, contratos y elementos compartidos pertinentes.
+3. Buscar implementaciones equivalentes por responsabilidad, comportamiento, entradas y salidas, aunque tengan nombres diferentes.
+4. Reutilizar las capacidades compatibles mediante sus contratos públicos, respetando Clean Architecture.
+5. Si una implementación existente requiere ajustes, realizar únicamente los cambios necesarios dentro del alcance autorizado.
+6. Crear código nuevo solamente cuando no exista una implementación compatible o cuando exista una responsabilidad realmente independiente que lo justifique.
+7. Si reutilizar exige modificar contratos o ampliar el alcance, informar la limitación y solicitar autorización antes de hacerlo.
+8. Revisar el diff final para comprobar que no se introdujeron duplicaciones ni dependencias indebidas.
+
+La reutilización no justifica concentrar responsabilidades independientes en un archivo, crear servicios genéricos ni trasladar automáticamente lógica funcional a carpetas globales.
 
 ---
 

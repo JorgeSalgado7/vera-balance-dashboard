@@ -4,6 +4,8 @@
 
 Este archivo define las instrucciones generales que Codex deberá seguir para desarrollar y mantener **Vera Balance Dashboard**.
 
+Vera Balance Dashboard es un sistema de uso interno y exclusivo de Vera Balance. No es un SaaS comercial ni implementa multi-tenancy.
+
 El proyecto está compuesto por dos aplicaciones:
 
 - **BAAS:** Backend desarrollado con NestJS, TypeScript, Clean Architecture y DynamoDB.
@@ -58,15 +60,15 @@ Para cada tarea solicitada, Codex deberá:
 6. Analizar las dependencias de la funcionalidad.
 7. Revisar las implementaciones existentes relacionadas.
 8. Verificar que no existan funciones o funcionalidades equivalentes antes de crear nuevas implementaciones.
-8. Identificar los patrones arquitectónicos aplicables.
-9. Determinar los archivos y componentes necesarios.
-10. Implementar exclusivamente la funcionalidad solicitada.
-11. Agregar o actualizar las pruebas necesarias.
-12. Verificar la versión de Node.js.
-13. Ejecutar las pruebas permitidas cuando el entorno esté preparado.
-14. Verificar el comportamiento esperado.
-15. Revisar el diff completo.
-16. Identificar bloqueos y acciones manuales pendientes.
+9. Identificar los patrones arquitectónicos aplicables.
+10. Determinar los archivos y componentes necesarios.
+11. Implementar exclusivamente la funcionalidad solicitada.
+12. Agregar o actualizar las pruebas necesarias.
+13. Verificar la versión de Node.js.
+14. Ejecutar las pruebas permitidas cuando el entorno esté preparado.
+15. Verificar el comportamiento esperado.
+16. Revisar el diff completo.
+17. Identificar bloqueos y acciones manuales pendientes.
 
 No omitir etapas.
 
@@ -158,6 +160,9 @@ No modificar el BAAS salvo autorización explícita.
 - Reutilizar capacidades existentes cuando corresponda.
 - Buscar y verificar implementaciones equivalentes antes de crear código nuevo.
 - No inventar contratos ni comportamientos.
+- No introducir módulos, roles, entidades, endpoints ni relaciones destinados a administrar clínicas u organizaciones externas.
+- No introducir segmentación multi-tenant.
+- Mantener el proceso terapéutico como núcleo funcional: un terapeuta, un tipo de terapia y uno o más pacientes según las reglas de `docs/DEFINITIONS.md`; los registros pertenecen al proceso y las tareas a los registros.
 
 Si una dependencia obligatoria no existe, reportar el bloqueo.
 
@@ -362,6 +367,19 @@ La traducción a HTTP pertenece a Presentation.
 
 ---
 
+### 8.7 Catálogo de tipos de terapia
+
+- Mantener el catálogo estático en un archivo JSON de configuración dentro de Infrastructure del módulo `therapy-types`, conforme a `docs/PROJECT_ARCHITECTURE.md`.
+- Cada elemento tendrá identificador estable, nombre e icono conforme a la documentación y OpenAPI.
+- Application accederá al catálogo mediante un contrato interno; Infrastructure implementará su lectura.
+- Exponer exclusivamente la operación de consulta `GET /therapy-types` conforme a OpenAPI.
+- No implementar operaciones de creación, actualización o eliminación del catálogo mediante la API.
+- No persistir tipos de terapia en DynamoDB ni generar UUID para ellos.
+- Validar el identificador del tipo de terapia al crear o actualizar procesos terapéuticos conforme a las reglas documentadas.
+- No duplicar el catálogo en constantes independientes ni modificar identificadores existentes sin autorización.
+
+---
+
 ## 9. Arquitectura MFE
 
 El MFE utiliza React, TypeScript y separación por features.
@@ -414,6 +432,10 @@ Cada feature tendrá su propia carpeta `scss`.
 Los estilos específicos deberán mantenerse dentro del feature correspondiente.
 
 No duplicar valores globales del tema.
+
+### 9.6 Tipos de terapia
+
+El MFE deberá obtener el catálogo mediante `GET /therapy-types`, utilizando Infrastructure y respetando el contrato HTTP. No deberá mantener un catálogo independiente ni ofrecer operaciones de administración de tipos de terapia. La representación visual del icono deberá respetar el sistema de diseño y las convenciones documentadas.
 
 ---
 
@@ -498,6 +520,10 @@ El proyecto utiliza DynamoDB Single Table Design.
 - Utilizar un adapter específico por operación.
 - No inventar estructuras de persistencia.
 - No modificar el modelo de datos sin autorización.
+- Mantener los tres índices físicos compartidos GSI1, GSI2 y GSI3 según `docs/DB.md`.
+- No crear items `CLINIC` ni `THERAPY_TYPE`, atributos de asociación con clínicas ni claves de segmentación por clínica.
+- Almacenar únicamente el identificador estático del tipo de terapia en el proceso terapéutico.
+- Mantener los roles y estatus en inglés y minúsculas según los catálogos documentados; conservar los demás valores exactamente como los define `docs/DB.md`.
 
 ### Persistencia no documentada
 
@@ -579,7 +605,13 @@ Las contraseñas deberán almacenarse mediante hashes seguros.
 
 No exponer contraseñas ni hashes.
 
-La autorización deberá validar los permisos correspondientes al rol, clínica, estado y recurso.
+Los únicos roles permitidos son `admin` y `therapist`.
+
+La autorización deberá validar los permisos correspondientes al rol, estado del usuario y relación con el recurso, conforme a `docs/DEFINITIONS.md` y OpenAPI.
+
+El administrador tendrá acceso global sujeto a las restricciones de cada operación. El terapeuta tendrá acceso a sus procesos terapéuticos y a los pacientes, registros y tareas relacionados, conforme a las reglas funcionales documentadas.
+
+No utilizar identificadores de clínicas para determinar permisos. No inventar mecanismos de acceso para pacientes sin proceso terapéutico cuando la documentación no resuelva ese caso; reportar el bloqueo correspondiente.
 
 Domain y Application no deberán depender directamente de bibliotecas concretas de autenticación.
 
@@ -848,17 +880,19 @@ Al terminar:
 2. Verificar las reglas de negocio.
 3. Verificar que no se hayan duplicado funciones o funcionalidades existentes.
 4. Verificar la arquitectura correspondiente al BAAS o MFE.
-4. Confirmar la separación de responsabilidades por archivos.
-5. Confirmar que cada operación independiente tiene su propio adapter.
-6. Revisar los contratos OpenAPI.
-7. Revisar los patrones de persistencia cuando corresponda.
-8. Confirmar que no se utilizaron operaciones `Scan` en el BAAS.
-9. Revisar los tests.
-10. Ejecutar las pruebas cuando esté permitido.
-11. Revisar el diff completo.
-12. Confirmar que no existen cambios no relacionados.
-13. Confirmar que no se modificó documentación protegida.
-14. Identificar dependencias y acciones manuales pendientes.
+5. Confirmar la separación de responsabilidades por archivos.
+6. Confirmar que cada operación independiente tiene su propio adapter.
+7. Revisar los contratos OpenAPI.
+8. Revisar los patrones de persistencia cuando corresponda.
+9. Confirmar que no se utilizaron operaciones `Scan` en el BAAS.
+10. Revisar los tests.
+11. Ejecutar las pruebas cuando esté permitido.
+12. Revisar el diff completo.
+13. Confirmar que no existen cambios no relacionados.
+14. Confirmar que no se modificó documentación protegida.
+15. Identificar dependencias y acciones manuales pendientes.
+
+Confirmar que no se introdujeron relaciones con clínicas, roles obsoletos ni persistencia de tipos de terapia. Cuando corresponda, verificar que el catálogo se consume desde el BAAS y que los permisos se determinan mediante las relaciones documentadas.
 
 No presentar una implementación con funcionalidades pendientes como completamente terminada.
 
@@ -909,12 +943,12 @@ Antes de implementar, verificar:
 4. Que mantiene Clean Architecture.
 5. Que se revisaron y reutilizaron las implementaciones existentes compatibles, evitando duplicados.
 6. Que cada responsabilidad independiente está separada en su propio archivo.
-6. Que cada operación de persistencia o comunicación externa utiliza su adapter correspondiente.
-7. Que respeta los contratos y modelos definidos.
-8. Que no introduce persistencia ni comportamientos no documentados.
-9. Que no modifica funcionalidades ajenas.
-10. Que no incorpora dependencias innecesarias.
-11. Que identifica las acciones manuales pendientes.
+7. Que cada operación de persistencia o comunicación externa utiliza su adapter correspondiente.
+8. Que respeta los contratos y modelos definidos.
+9. Que no introduce persistencia ni comportamientos no documentados.
+10. Que no modifica funcionalidades ajenas.
+11. Que no incorpora dependencias innecesarias.
+12. Que identifica las acciones manuales pendientes.
 
 **AGENTS.md es el gestor central de instrucciones para BAAS y MFE.**
 

@@ -11,6 +11,8 @@ Ambas aplicaciones implementarán **Clean Architecture**, manteniendo una separa
 
 El proyecto utilizará **Docker y Docker Compose** para facilitar su instalación, ejecución y despliegue en diferentes entornos.
 
+El sistema es de uso interno y exclusivo de Vera Balance. No contempla un modelo SaaS comercial ni arquitectura multi-tenant.
+
 Este documento se enfoca exclusivamente en las decisiones arquitectónicas y tecnológicas del sistema.
 
 ---
@@ -196,7 +198,6 @@ src/
 ├── modules/
 │   ├── auth/
 │   ├── users/
-│   ├── clinics/
 │   ├── patients/
 │   ├── therapy-types/
 │   ├── therapeutic-processes/
@@ -242,6 +243,33 @@ modules/patients/
 - La infraestructura compartida contendrá únicamente capacidades técnicas reutilizables.
 - No deberá crearse un repositorio genérico que concentre la persistencia de todas las entidades.
 - Las dependencias externas deberán implementarse mediante adaptadores.
+- Antes de crear una función, caso de uso, componente o funcionalidad, se deberá verificar si ya existe una implementación equivalente en el proyecto y reutilizarla o ajustarla cuando corresponda, evitando duplicidades.
+
+### 5.5 Catálogo estático de tipos de terapia
+
+El módulo `therapy-types` será de solo lectura. Su fuente de verdad será un archivo JSON de configuración versionado en el BAAS, ubicado dentro de Infrastructure del módulo. No tendrá persistencia en DynamoDB ni operaciones de creación, actualización o eliminación mediante API.
+
+El catálogo conservará los identificadores estables, nombres e iconos definidos en el contrato OpenAPI:
+
+```json
+[
+  { "id": "individual", "name": "Individual", "icon": "UserOutlined" },
+  { "id": "couple", "name": "Pareja", "icon": "HeartOutlined" },
+  { "id": "family", "name": "Familiar", "icon": "TeamOutlined" },
+  { "id": "child", "name": "Infantil", "icon": "SmileOutlined" }
+]
+```
+
+- Application accederá al catálogo mediante un contrato interno; Infrastructure implementará la lectura de la configuración.
+- El MFE obtendrá el catálogo mediante `GET /therapy-types`, sin duplicar sus definiciones.
+- El BAAS validará los identificadores y las reglas de participación al crear o actualizar procesos terapéuticos.
+- Los procesos almacenarán el identificador del tipo de terapia, no una entidad de catálogo persistida.
+
+### 5.6 Relaciones del dominio
+
+El proceso terapéutico seguirá siendo el núcleo del sistema. Cada proceso tendrá exactamente un terapeuta, un tipo de terapia y uno o más pacientes según las reglas del tipo seleccionado. Los registros de sesión estarán asociados al proceso y las tareas a sus registros, conservando la referencia al proceso conforme a DB.md y OpenAPI.
+
+No existirán entidades ni relaciones de pertenencia a clínicas. Las relaciones entre pacientes y procesos se mantendrán consistentes mediante las operaciones de persistencia definidas en DB.md.
 
 ---
 
@@ -522,14 +550,12 @@ src/store/
 
 El BAAS utilizará **Amazon DynamoDB mediante Single Table Design**.
 
-Todas las entidades del sistema compartirán una única tabla física.
+Todas las entidades persistentes del sistema compartirán una única tabla física.
 
 ```text
 Amazon DynamoDB
 └── VeraBalanceTable
     ├── USER
-    ├── CLINIC
-    ├── THERAPY_TYPE
     ├── PATIENT
     ├── THERAPEUTIC_PROCESS
     ├── PATIENT_THERAPEUTIC_PROCESS
@@ -547,7 +573,9 @@ Amazon DynamoDB
 - Evitar dependencias directas del SDK de AWS dentro de Domain y Application.
 - Mantener separados los modelos de persistencia y los contratos HTTP.
 
-Cada módulo será responsable de implementar sus propios repositorios y adaptadores.
+Cada módulo que requiera persistencia será responsable de implementar sus propios repositorios y adaptadores. Los tipos de terapia no se almacenarán en DynamoDB.
+
+Los patrones de acceso se definirán en `docs/DB.md`: GSI1 para listados por entidad, GSI2 para relaciones por proceso terapéutico o registro y GSI3 para consultas por correo electrónico o terapeuta. No se utilizarán claves de partición por clínica.
 
 ---
 
@@ -658,13 +686,12 @@ Caso de uso autorizado
 
 ### 11.3 Autorización
 
-El sistema contempla tres roles:
+El sistema contempla dos roles:
 
 - `admin`
-- `clinic`
 - `therapist`
 
-Los permisos deberán validarse en el BAAS según el rol, la clínica y los recursos relacionados con el usuario.
+Los permisos deberán validarse en el BAAS según el rol, el estado del usuario y su relación con los recursos. El administrador tendrá acceso global dentro de Vera Balance; el terapeuta tendrá acceso a los recursos relacionados con sus procesos terapéuticos, conforme a las definiciones funcionales y al contrato OpenAPI.
 
 El MFE podrá adaptar su interfaz según los permisos, pero nunca sustituirá la autorización del backend.
 
@@ -800,3 +827,6 @@ Docker Compose deberá facilitar la configuración de los servicios para cada am
 24. El BAAS deberá integrar `@nestjs/authentication`, previa verificación de disponibilidad y compatibilidad.
 25. El BAAS utilizará `@nestjs/jwt` para la generación y verificación de JWT.
 26. Las contraseñas deberán almacenarse mediante hashes seguros y nunca exponerse en las respuestas de la API.
+27. El sistema será de uso exclusivo de Vera Balance, sin arquitectura multi-tenant.
+28. Los tipos de terapia se definirán en un catálogo JSON de solo lectura en el BAAS, sin persistencia en DynamoDB.
+29. Antes de implementar nuevas funcionalidades se verificará la existencia de implementaciones reutilizables en el proyecto.

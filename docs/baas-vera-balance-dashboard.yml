@@ -2,9 +2,8 @@ openapi: 3.1.0
 info:
   title: baas-vera-balance-dashboard
   version: 1.0.0
-  description: "API REST para la gestión de Vera Balance.\n\nRoles:\n- admin: acceso global organizado por clínicas.\n\
-    - clinic: acceso completo a su clínica.\n- therapist: acceso a sus pacientes, procesos,\n  registros y tareas\
-    \ relacionados.\n\nPersistencia: DynamoDB Single Table Design.\nLas consultas no deben utilizar Scan.\n"
+  description: 'API REST de uso interno y exclusivo de Vera Balance. Roles: admin (acceso global) y therapist (acceso
+    a sus procesos y entidades relacionadas). Persistencia: DynamoDB Single Table Design, sin Scan.'
 x-dynamodb-access-patterns:
   table:
     partitionKey: pk
@@ -18,7 +17,7 @@ x-dynamodb-access-patterns:
     gsi2:
       partitionKey: gsi2pk
       sortKey: gsi2sk
-      purpose: Consultas por clínica, proceso terapéutico o registro.
+      purpose: Consultas por proceso terapéutico o registro.
     gsi3:
       partitionKey: gsi3pk
       sortKey: gsi3sk
@@ -33,7 +32,6 @@ servers:
 tags:
 - name: Auth
 - name: Users
-- name: Clinics
 - name: Patients
 - name: Therapy Types
 - name: Therapeutic Processes
@@ -115,12 +113,10 @@ paths:
       - Auth
       operationId: forgotPassword
       summary: Solicitar código de recuperación
-      description: >-
-        Solicita un código de seis dígitos, con cinco minutos de vigencia y de un solo uso.
-        Guarda su hash y vencimiento en el registro USER de DynamoDB y lo envía mediante Resend
-        al correo registrado. La solicitud se procesa en segundo plano y siempre devuelve
-        el mismo mensaje genérico, sin revelar si el correo existe. Una nueva emisión
-        reemplaza el código anterior. No hay límite de solicitudes en la aplicación.
+      description: Solicita un código de seis dígitos, con cinco minutos de vigencia y de un solo uso. Guarda su
+        hash y vencimiento en el registro USER de DynamoDB y lo envía mediante Resend al correo registrado. La solicitud
+        se procesa en segundo plano y siempre devuelve el mismo mensaje genérico, sin revelar si el correo existe.
+        Una nueva emisión reemplaza el código anterior. No hay límite de solicitudes en la aplicación.
       security: []
       requestBody:
         required: true
@@ -171,11 +167,7 @@ paths:
       - Users
       operationId: createUser
       summary: Crear usuario
-      description: 'admin puede crear usuarios en cualquier clínica.
-
-        clinic puede crear usuarios de su clínica.
-
-        '
+      description: Acceso exclusivo de admin.
       requestBody:
         required: true
         content:
@@ -226,7 +218,7 @@ paths:
       in: path
       required: true
       description: ID del usuario
-      schema: &id001
+      schema:
         type: string
     get:
       tags:
@@ -250,6 +242,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      description: 'Admin: cualquier usuario. Therapist: únicamente su propio usuario.'
     patch:
       tags:
       - Users
@@ -280,6 +273,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      description: 'Admin: cualquier usuario. Therapist: únicamente su propio nombre y cédula profesional. Solo
+        admin puede modificar email o role.'
     delete:
       tags:
       - Users
@@ -300,25 +295,22 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      description: Solo admin. No eliminar terapeutas con procesos relacionados; no realizar eliminación en cascada.
   /users/{userId}/patients:
     get:
       tags:
       - Users
       operationId: getTherapistPatients
       summary: Obtener pacientes del terapeuta
-      description: 'Consulta los procesos del terapeuta mediante
-
-        GSI3 y obtiene sus pacientes relacionados,
-
-        sin duplicados ni Scan.
-
-        '
+      description: Admin puede consultar cualquier terapeuta; therapist solo sus propios pacientes. Query GSI3 de
+        procesos y BatchGetItem sin duplicados.
       parameters:
       - name: userId
         in: path
         required: true
         description: ID del usuario
-        schema: *id001
+        schema:
+          type: string
       responses:
         '200':
           description: Pacientes encontrados
@@ -349,7 +341,8 @@ paths:
         in: path
         required: true
         description: ID del usuario
-        schema: *id001
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -373,6 +366,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+      description: Solo admin. No puede modificar su propio estatus.
   /users/{userId}/password:
     patch:
       tags:
@@ -384,7 +378,8 @@ paths:
         in: path
         required: true
         description: ID del usuario
-        schema: *id001
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -408,155 +403,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /clinics:
-    post:
-      tags:
-      - Clinics
-      operationId: createClinic
-      summary: Crear clínica
-      description: >-
-        Acceso exclusivo de admin. Crea la clínica y asigna automáticamente los tipos
-        Individual, Pareja, Familiar e Infantil. Reutiliza los tipos globales existentes
-        por nombre exacto y crea los faltantes con su nombre de icono de Ant Design. Corrige los iconos de
-        los predeterminados existentes cuando difieren de los definidos. No requiere enviar
-        therapy_types; los IDs adicionales enviados se agregan a los predeterminados
-        sin repetir IDs. Si falla la preparación de los tipos, no se guarda la clínica.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateClinic'
-      responses:
-        '201':
-          description: Clínica creada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Clinic'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    get:
-      tags:
-      - Clinics
-      operationId: getClinics
-      summary: Obtener clínicas
-      description: Acceso exclusivo de admin. Consulta global mediante GSI1 (gsi1pk = CLINIC).
-      responses:
-        '200':
-          description: Clínicas encontradas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Clinic'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-  /clinics/{clinicId}:
-    parameters:
-    - name: clinicId
-      in: path
-      required: true
-      description: ID de la clínica
-      schema: &id002
-        type: string
-    get:
-      tags:
-      - Clinics
-      operationId: getClinic
-      summary: Obtener clínica por ID
-      responses:
-        '200':
-          description: Clínica encontrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Clinic'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    patch:
-      tags:
-      - Clinics
-      operationId: updateClinic
-      summary: Actualizar clínica
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateClinic'
-      responses:
-        '200':
-          description: Clínica actualizada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Clinic'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-  /clinics/{clinicId}/therapists:
-    get:
-      tags:
-      - Clinics
-      operationId: getClinicTherapists
-      summary: Obtener usuarios ligados a una clínica
-      description: Devuelve todos los usuarios asociados a la clínica, sin filtrar por rol. Consulta mediante GSI2 (gsi2pk = CLINIC#{clinicId}).
-      parameters:
-      - name: clinicId
-        in: path
-        required: true
-        description: ID de la clínica
-        schema: *id002
-      responses:
-        '200':
-          description: Usuarios encontrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+      description: Admin y therapist únicamente pueden cambiar su propia contraseña.
   /patients:
     post:
       tags:
@@ -586,27 +433,13 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /patients/clinics/{clinicId}:
     get:
       tags:
       - Patients
-      operationId: getClinicPatients
-      summary: Obtener pacientes de una clínica
-      description: 'Consulta por clínica mediante GSI2. admin y clinic pueden consultar los pacientes
-
-        de una clínica autorizada.
-
-        therapist solo puede acceder a sus pacientes
-
-        relacionados.
-
-        '
-      parameters:
-      - name: clinicId
-        in: path
-        required: true
-        description: ID de la clínica
-        schema: *id002
+      operationId: getPatients
+      summary: Obtener pacientes
+      description: 'Admin: listado global mediante GSI1. Therapist: pacientes relacionados mediante GSI3 de procesos
+        y BatchGetItem, sin duplicados.'
       responses:
         '200':
           description: Pacientes encontrados
@@ -616,14 +449,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Patient'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /patients/{patientId}:
@@ -632,7 +461,7 @@ paths:
       in: path
       required: true
       description: ID del paciente
-      schema: &id003
+      schema:
         type: string
     get:
       tags:
@@ -687,41 +516,12 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
   /therapy-types:
-    post:
-      tags:
-      - Therapy Types
-      operationId: createTherapyType
-      summary: Crear tipo de terapia
-      description: Acceso exclusivo de admin.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateTherapyType'
-      responses:
-        '201':
-          description: Tipo de terapia creado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TherapyType'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
     get:
       tags:
       - Therapy Types
       operationId: getTherapyTypes
       summary: Obtener tipos de terapia
-      description: Consulta global mediante GSI1 (gsi1pk = THERAPY_TYPE).
+      description: Catálogo estático therapy-types.json del BAAS. No consulta DynamoDB.
       responses:
         '200':
           description: Tipos de terapia encontrados
@@ -735,88 +535,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-  /therapy-types/{therapyTypeId}:
-    parameters:
-    - name: therapyTypeId
-      in: path
-      required: true
-      description: ID del tipo de terapia
-      schema:
-        type: string
-    get:
-      tags:
-      - Therapy Types
-      operationId: getTherapyType
-      summary: Obtener tipo de terapia por ID
-      responses:
-        '200':
-          description: Tipo de terapia encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TherapyType'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    patch:
-      tags:
-      - Therapy Types
-      operationId: updateTherapyType
-      summary: Actualizar tipo de terapia
-      description: Acceso exclusivo de admin.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateTherapyType'
-      responses:
-        '200':
-          description: Tipo de terapia actualizado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TherapyType'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    delete:
-      tags:
-      - Therapy Types
-      operationId: deleteTherapyType
-      summary: Eliminar tipo de terapia
-      description: Acceso exclusivo de admin.
-      responses:
-        '204':
-          description: Tipo de terapia eliminado
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /therapeutic-processes:
@@ -857,25 +575,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /therapeutic-processes/clinics/{clinicId}:
     get:
       tags:
       - Therapeutic Processes
-      operationId: getClinicTherapeuticProcesses
-      summary: Obtener procesos de una clínica
-      description: 'Consulta mediante GSI2.
-
-        Para terapeutas, restringe los resultados
-
-        a los procesos relacionados mediante GSI3.
-
-        '
-      parameters:
-      - name: clinicId
-        in: path
-        required: true
-        description: ID de la clínica
-        schema: *id002
+      operationId: getTherapeuticProcesses
+      summary: Obtener procesos terapéuticos
+      description: 'Admin: listado global mediante GSI1. Therapist: procesos propios mediante GSI3.'
       responses:
         '200':
           description: Procesos encontrados
@@ -885,14 +590,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TherapeuticProcess'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /therapeutic-processes/patients/{patientId}:
@@ -913,7 +614,8 @@ paths:
         in: path
         required: true
         description: ID del paciente
-        schema: *id003
+        schema:
+          type: string
       responses:
         '200':
           description: Procesos encontrados
@@ -939,7 +641,7 @@ paths:
       in: path
       required: true
       description: ID del proceso terapéutico
-      schema: &id004
+      schema:
         type: string
     get:
       tags:
@@ -1034,7 +736,8 @@ paths:
         in: path
         required: true
         description: ID del proceso terapéutico
-        schema: *id004
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -1099,7 +802,8 @@ paths:
         in: path
         required: true
         description: ID del proceso terapéutico
-        schema: *id004
+        schema:
+          type: string
       responses:
         '200':
           description: Registros encontrados
@@ -1125,7 +829,7 @@ paths:
       in: path
       required: true
       description: ID del registro
-      schema: &id005
+      schema:
         type: string
     get:
       tags:
@@ -1218,7 +922,8 @@ paths:
         in: path
         required: true
         description: ID del registro
-        schema: *id005
+        schema:
+          type: string
       responses:
         '200':
           description: Tareas encontradas
@@ -1406,8 +1111,8 @@ components:
     Status:
       type: string
       enum:
-      - Activo
-      - Inactivo
+      - active
+      - inactive
     Gender:
       type: string
       enum:
@@ -1433,22 +1138,21 @@ components:
     TherapeuticProcessStatus:
       type: string
       enum:
-      - Activo
-      - Dado de alta
-      - Proceso interrupido
-      - Cancelado
+      - active
+      - discharged
+      - interrupted
+      - cancelled
     RecordStatus:
       type: string
       enum:
-      - Asistida
-      - Cancelada
-      - Con retraso
-      - Falta
+      - attended
+      - cancelled
+      - late
+      - absent
     UserRole:
       type: string
       enum:
       - admin
-      - clinic
       - therapist
     ProblemDetails:
       type: object
@@ -1530,7 +1234,7 @@ components:
           format: email
         code:
           type: string
-          pattern: '^[0-9]{6}$'
+          pattern: ^[0-9]{6}$
           minLength: 6
           maxLength: 6
         password:
@@ -1585,7 +1289,6 @@ components:
       - name
       - email
       - role
-      - clinic
       properties:
         id:
           $ref: '#/components/schemas/UUID'
@@ -1596,10 +1299,6 @@ components:
           format: email
         role:
           $ref: '#/components/schemas/UserRole'
-        clinic:
-          type:
-          - string
-          - 'null'
     User:
       type: object
       required:
@@ -1609,7 +1308,6 @@ components:
       - professional_license
       - role
       - status
-      - clinic
       - created_at
       - updated_at
       properties:
@@ -1626,10 +1324,6 @@ components:
           $ref: '#/components/schemas/UserRole'
         status:
           $ref: '#/components/schemas/Status'
-        clinic:
-          type:
-          - string
-          - 'null'
         created_at:
           $ref: '#/components/schemas/DateTime'
         updated_at:
@@ -1642,7 +1336,6 @@ components:
       - password
       - professional_license
       - role
-      - clinic
       properties:
         name:
           type: string
@@ -1656,10 +1349,7 @@ components:
           type: string
         role:
           $ref: '#/components/schemas/UserRole'
-        clinic:
-          type:
-          - string
-          - 'null'
+      additionalProperties: false
     UpdateUser:
       type: object
       minProperties: 1
@@ -1670,10 +1360,11 @@ components:
           type: string
         role:
           $ref: '#/components/schemas/UserRole'
-        clinic:
-          type:
-          - string
-          - 'null'
+        email:
+          type: string
+          format: email
+          description: Solo admin puede modificar este atributo.
+      additionalProperties: false
     UpdateUserStatus:
       type: object
       required:
@@ -1687,24 +1378,15 @@ components:
       - id
       - name
       - icon
-      - created_at
-      - updated_at
       properties:
         id:
-          $ref: '#/components/schemas/UUID'
+          $ref: '#/components/schemas/TherapyTypeId'
         name:
           type: string
         icon:
-          description: >-
-            Nombre del icono de Ant Design. Predeterminados: Individual=UserOutlined,
-            Pareja=HeartOutlined, Familiar=TeamOutlined, Infantil=SmileOutlined.
-          type:
-          - string
-          - 'null'
-        created_at:
-          $ref: '#/components/schemas/DateTime'
-        updated_at:
-          $ref: '#/components/schemas/DateTime'
+          description: 'Nombre del icono de Ant Design. Predeterminados: Individual=UserOutlined, Pareja=HeartOutlined,
+            Familiar=TeamOutlined, Infantil=SmileOutlined.'
+          type: string
     TherapyTypeRelation:
       type: object
       required:
@@ -1713,113 +1395,13 @@ components:
       - icon
       properties:
         id:
-          type: string
+          $ref: '#/components/schemas/TherapyTypeId'
         name:
           type: string
         icon:
-          description: >-
-            Nombre del icono de Ant Design. Predeterminados: Individual=UserOutlined,
-            Pareja=HeartOutlined, Familiar=TeamOutlined, Infantil=SmileOutlined.
-          type:
-          - string
-          - 'null'
-    CreateTherapyType:
-      type: object
-      required:
-      - name
-      properties:
-        name:
+          description: 'Nombre del icono de Ant Design. Predeterminados: Individual=UserOutlined, Pareja=HeartOutlined,
+            Familiar=TeamOutlined, Infantil=SmileOutlined.'
           type: string
-        icon:
-          description: >-
-            Nombre del icono de Ant Design. Si se omite o es null para un tipo
-            predeterminado, se usa UserOutlined (Individual), HeartOutlined (Pareja),
-            TeamOutlined (Familiar) o SmileOutlined (Infantil). Otros tipos conservan null.
-          type:
-          - string
-          - 'null'
-    UpdateTherapyType:
-      type: object
-      minProperties: 1
-      properties:
-        name:
-          type: string
-        icon:
-          type:
-          - string
-          - 'null'
-    Clinic:
-      type: object
-      required:
-      - id
-      - name
-      - address
-      - phone_number
-      - therapy_types
-      - status
-      - created_at
-      - updated_at
-      properties:
-        id:
-          $ref: '#/components/schemas/UUID'
-        name:
-          type: string
-        address:
-          type: string
-        phone_number:
-          type: string
-        therapy_types:
-          type: array
-          items:
-            $ref: '#/components/schemas/TherapyTypeRelation'
-        status:
-          $ref: '#/components/schemas/Status'
-        created_at:
-          $ref: '#/components/schemas/DateTime'
-        updated_at:
-          $ref: '#/components/schemas/DateTime'
-    CreateClinic:
-      type: object
-      required:
-      - name
-      - address
-      - phone_number
-      - status
-      properties:
-        name:
-          type: string
-        address:
-          type: string
-        phone_number:
-          type: string
-        therapy_types:
-          description: >-
-            IDs adicionales de tipos de terapia existentes. Es opcional; si se omite
-            o se envía una lista vacía, se asignan Individual, Pareja, Familiar e Infantil.
-            Los predeterminados también se incluyen cuando se envían IDs adicionales.
-          type: array
-          uniqueItems: true
-          items:
-            type: string
-        status:
-          $ref: '#/components/schemas/Status'
-    UpdateClinic:
-      type: object
-      minProperties: 1
-      properties:
-        name:
-          type: string
-        address:
-          type: string
-        phone_number:
-          type: string
-        therapy_types:
-          type: array
-          uniqueItems: true
-          items:
-            type: string
-        status:
-          $ref: '#/components/schemas/Status'
     Guardian:
       type: object
       required:
@@ -1850,7 +1432,6 @@ components:
       type: object
       required:
       - id
-      - clinic
       - name
       - birthday
       - guardian
@@ -1867,8 +1448,6 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/UUID'
-        clinic:
-          type: string
         name:
           type: string
         birthday:
@@ -1915,7 +1494,6 @@ components:
     CreatePatient:
       type: object
       required:
-      - clinic
       - name
       - birthday
       - gender
@@ -1925,8 +1503,6 @@ components:
       - religion
       - address
       properties:
-        clinic:
-          type: string
         name:
           type: string
         birthday:
@@ -1956,6 +1532,7 @@ components:
           type: string
         address:
           type: string
+      additionalProperties: false
     UpdatePatient:
       type: object
       minProperties: 1
@@ -1989,6 +1566,7 @@ components:
           type: string
         address:
           type: string
+      additionalProperties: false
     TherapistRelation:
       type: object
       required:
@@ -2006,7 +1584,6 @@ components:
       type: object
       required:
       - id
-      - clinic
       - therapy_type
       - therapist
       - patients
@@ -2019,8 +1596,6 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/UUID'
-        clinic:
-          type: string
         therapy_type:
           $ref: '#/components/schemas/TherapyTypeRelation'
         therapist:
@@ -2044,7 +1619,6 @@ components:
     CreateTherapeuticProcess:
       type: object
       required:
-      - clinic
       - therapy_type
       - therapist
       - patients
@@ -2053,10 +1627,8 @@ components:
       - goals
       - status
       properties:
-        clinic:
-          type: string
         therapy_type:
-          type: string
+          $ref: '#/components/schemas/TherapyTypeId'
         therapist:
           type: string
         patients:
@@ -2073,12 +1645,13 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/TherapeuticProcessStatus'
+      additionalProperties: false
     UpdateTherapeuticProcess:
       type: object
       minProperties: 1
       properties:
         therapy_type:
-          type: string
+          $ref: '#/components/schemas/TherapyTypeId'
         therapist:
           type: string
         patients:
@@ -2093,6 +1666,7 @@ components:
           type: string
         goals:
           type: string
+      additionalProperties: false
     UpdateTherapeuticProcessStatus:
       type: object
       required:
@@ -2210,3 +1784,10 @@ components:
       properties:
         description:
           type: string
+    TherapyTypeId:
+      type: string
+      enum:
+      - individual
+      - couple
+      - family
+      - child

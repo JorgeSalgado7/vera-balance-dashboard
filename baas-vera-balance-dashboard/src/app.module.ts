@@ -9,6 +9,7 @@ import { LoggerModule } from './shared/logger/logger.module';
 //* Modules
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { PatientsModule } from './modules/patients/patients.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AuthModule } from './modules/auth/auth.module';
     LoggerModule,
     UsersModule,
     AuthModule,
+    PatientsModule,
 
   ],
 })

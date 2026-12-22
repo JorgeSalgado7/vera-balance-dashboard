@@ -1,0 +1,2 @@
+import type { Patient } from '../../domain/entities/patient.entity'
+export const patient: Patient = { pk: 'patient-1', sk: 'PATIENT', gsi1pk: 'PATIENT', gsi1sk: 'PATIENT#patient-1', name: 'Ana', birthday: '2000-01-01', guardian: null, phone_number: null, gender: 'Femenino', educational_level: 'Universidad', occupation: 'Docente', marital_status: 'Soltero', partner_data: null, religion: 'Ninguna', address: 'Direccion', created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z' }

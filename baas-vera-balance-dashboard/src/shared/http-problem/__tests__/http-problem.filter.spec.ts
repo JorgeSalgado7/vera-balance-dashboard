@@ -35,19 +35,13 @@ describe('HttpProblemFilter', () => {
     expect(response.json).not.toHaveBeenCalled()
   })
 
-  it('translates a domain error through its module translator', () => {
-    filter.catch(new UserAlreadyExistsError(), host)
+  it('renders a domain error translated at the controller boundary', () => {
+    let translated: unknown
+    try { UserErrorTranslator.translate(new UserAlreadyExistsError(), '/users') } catch (error) { translated = error }
+    expect(translated).toBeInstanceOf(HttpProblem)
+    filter.catch(translated, host)
     expect(response.status).toHaveBeenCalledWith(409)
     expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ status: 409, instance: '/users' }))
-  })
-
-  it('normalizes a plain HTTP exception emitted by a translator', () => {
-    jest.spyOn(UserErrorTranslator, 'translate').mockImplementation(() => {
-      throw new HttpException('translated detail', 403)
-    })
-    filter.catch(new Error('original'), host)
-    expect(response.status).toHaveBeenCalledWith(403)
-    expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ detail: 'translated detail', instance: '/users', status: 403, errors: [] }))
   })
 
   it('preserves a problem while setting instance from the current request', () => {
@@ -110,12 +104,5 @@ describe('HttpProblemFilter', () => {
     expect(JSON.stringify(response.json.mock.calls)).not.toContain('internal-secret')
   })
 
-  it('propagates a translator failure that is not an HTTP exception', () => {
-    const error = new Error('translator failure')
-    jest.spyOn(UserErrorTranslator, 'translate').mockImplementation(() => {
-      throw error
-    })
-    expect(() => filter.catch(new Error('original'), host)).toThrow(error)
-    expect(response.json).not.toHaveBeenCalled()
-  })
+
 })

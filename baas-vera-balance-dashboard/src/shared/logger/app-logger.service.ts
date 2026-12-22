@@ -38,10 +38,7 @@ export class AppLogger {
   }
 
   private write(level: Level, context: string, event: string, metadata: Record<string, unknown>): void {
-    const levels = { debug: 0, info: 1, warn: 2, error: 3, silent: 4 }
-    const configured = process.env.LOG_LEVEL ?? (process.env.NODE_ENV === 'test' ? 'silent' : 'info')
-    const minimum = levels[configured as keyof typeof levels] ?? levels.info
-    if (levels[level] < minimum) return
+    if (level === 'debug') return
     try {
       const entry = JSON.stringify({ ...sanitizeLogMetadata(metadata), timestamp: new Date(Date.now()).toISOString(),
         level, context, event, ...this.context.current() })

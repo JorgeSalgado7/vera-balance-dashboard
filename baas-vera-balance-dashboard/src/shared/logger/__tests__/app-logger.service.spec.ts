@@ -3,18 +3,14 @@ import { AppLogger } from '../app-logger.service'
 import { LogContextService } from '../log-context.service'
 
 describe('AppLogger', () => {
-  const previous = process.env.LOG_LEVEL
   let output: jest.SpyInstance
   beforeEach(() => {
-    process.env.LOG_LEVEL = 'debug'
     output = jest.spyOn(ConsoleLogger.prototype, 'log').mockImplementation(() => {})
     jest.spyOn(ConsoleLogger.prototype, 'error').mockImplementation(() => {})
     jest.spyOn(ConsoleLogger.prototype, 'warn').mockImplementation(() => {})
     jest.spyOn(ConsoleLogger.prototype, 'debug').mockImplementation(() => {})
   })
   afterEach(() => {
-    if (previous === undefined) delete process.env.LOG_LEVEL
-    else process.env.LOG_LEVEL = previous
     jest.restoreAllMocks()
   })
 
@@ -46,15 +42,16 @@ describe('AppLogger', () => {
     expect(entry).not.toContain('private-')
   })
 
-  it('honors the configured logging threshold', () => {
-    process.env.LOG_LEVEL = 'warn'
+  it('logs info, warnings and errors while omitting debug events', () => {
     const logger = new AppLogger()
     logger.debug('Test', 'debug')
     logger.info('Test', 'info')
     logger.warn('Test', 'warning')
-    expect(output).not.toHaveBeenCalled()
+    logger.error('Test', 'failure')
+    expect(output).toHaveBeenCalledTimes(1)
     expect(ConsoleLogger.prototype.debug).not.toHaveBeenCalled()
     expect(ConsoleLogger.prototype.warn).toHaveBeenCalledTimes(1)
+    expect(ConsoleLogger.prototype.error).toHaveBeenCalledTimes(1)
   })
 
   it('does not let console failures interrupt the operation', () => {

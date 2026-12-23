@@ -1,0 +1,6 @@
+[
+  { "id": "individual", "name": "Individual", "icon": "UserOutlined" },
+  { "id": "couple", "name": "Pareja", "icon": "HeartOutlined" },
+  { "id": "family", "name": "Familiar", "icon": "TeamOutlined" },
+  { "id": "child", "name": "Infantil", "icon": "SmileOutlined" }
+]

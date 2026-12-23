@@ -5,6 +5,7 @@ import { GetPatientsController } from './presentation/http/controllers/get-patie
 import { GetPatientByIdController } from './presentation/http/controllers/get-patient-by-id.controller'
 import { UpdatePatientController } from './presentation/http/controllers/update-patient.controller'
 import { GetTherapistPatientsController } from './presentation/http/controllers/get-therapist-patients.controller'
+import { FindPatientsByIdsUseCase } from './application/use-cases/find-patients-by-ids.use-case'
 import { CreatePatientUseCase } from './application/use-cases/create-patient.use-case'
 import { GetPatientsUseCase } from './application/use-cases/get-patients.use-case'
 import { GetPatientByIdUseCase } from './application/use-cases/get-patient-by-id.use-case'
@@ -20,11 +21,12 @@ import type { PatientRepository } from './domain/repositories/patient.repository
 @Module({
   imports: [UsersModule],
   controllers: [CreatePatientController, GetPatientsController, GetTherapistPatientsController, GetPatientByIdController, UpdatePatientController],
-  providers: [CreatePatientUseCase, GetPatientsUseCase, GetPatientByIdUseCase, UpdatePatientUseCase, GetTherapistPatientsUseCase,
+  providers: [FindPatientsByIdsUseCase, CreatePatientUseCase, GetPatientsUseCase, GetPatientByIdUseCase, UpdatePatientUseCase, GetTherapistPatientsUseCase,
     CreatePatientDynamooseAdapter, FindAllPatientsDynamooseAdapter, FindPatientByIdDynamooseAdapter, UpdatePatientDynamooseAdapter, FindPatientIdsByTherapistDynamooseAdapter, FindPatientsByIdsDynamooseAdapter,
     { provide: 'PatientRepository', useFactory: (create: CreatePatientDynamooseAdapter, all: FindAllPatientsDynamooseAdapter, byId: FindPatientByIdDynamooseAdapter, update: UpdatePatientDynamooseAdapter, ids: FindPatientIdsByTherapistDynamooseAdapter, batch: FindPatientsByIdsDynamooseAdapter): PatientRepository => ({
       create: patient => create.create(patient), findAll: () => all.findAll(), findById: id => byId.findById(id), update: (patient, changes, time) => update.update(patient, changes, time), findIdsByTherapist: id => ids.findIdsByTherapist(id), findByIds: values => batch.findByIds(values),
     }), inject: [CreatePatientDynamooseAdapter, FindAllPatientsDynamooseAdapter, FindPatientByIdDynamooseAdapter, UpdatePatientDynamooseAdapter, FindPatientIdsByTherapistDynamooseAdapter, FindPatientsByIdsDynamooseAdapter] },
   ],
+  exports: [FindPatientsByIdsUseCase, GetPatientByIdUseCase],
 })
 export class PatientsModule {}

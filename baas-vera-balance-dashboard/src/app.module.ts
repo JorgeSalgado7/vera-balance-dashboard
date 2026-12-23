@@ -11,6 +11,9 @@ import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PatientsModule } from './modules/patients/patients.module';
 import { TherapyTypesModule } from './modules/therapy-types/therapy-types.module';
+import { RecordsModule } from './modules/records/records.module';
+import { HomeworksModule } from './modules/homeworks/homeworks.module';
+import { TherapeuticProcessesModule } from './modules/therapeutic-processes/therapeutic-processes.module';
 
 @Module({
   imports: [
@@ -20,6 +23,9 @@ import { TherapyTypesModule } from './modules/therapy-types/therapy-types.module
     AuthModule,
     PatientsModule,
     TherapyTypesModule,
+    RecordsModule,
+    HomeworksModule,
+    TherapeuticProcessesModule,
 
   ],
 })

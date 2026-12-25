@@ -10,7 +10,6 @@ export const usePatients = () => {
   const [therapistsError, setTherapistsError] = useState('')
   const [therapistId, setTherapistId] = useState('')
   const [search, setSearch] = useState('')
-  const [gender, setGender] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -32,7 +31,6 @@ export const usePatients = () => {
   }, [therapistId, retry])
   const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
   const query = normalize(search.trim())
-  const filtered = patients.filter(patient => (!gender || patient.gender === gender) &&
-    (!query || normalize([patient.name, patient.phoneNumber ?? '', patient.guardian?.phoneNumber ?? ''].join(' ')).includes(query)))
-  return { patients, filtered, therapists, therapistsError, therapistId, setTherapistId, search, setSearch, gender, setGender, loading, error, reload: () => setRetry(value => value + 1) }
+  const filtered = patients.filter(patient => !query || normalize(patient.name).includes(query))
+  return { patients, filtered, therapists, therapistsError, therapistId, setTherapistId, search, setSearch, loading, error, reload: () => setRetry(value => value + 1) }
 }

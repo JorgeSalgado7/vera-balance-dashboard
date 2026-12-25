@@ -1,4 +1,4 @@
-import { BrowserRouter,Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Login } from '../features/auth/pages/Login'
 import { LoginUseCase } from '../features/auth/application/use-cases/login.use-case'
 import { LoginAdapter } from '../features/auth/infrastructure/adapters/login.adapter'
@@ -38,7 +38,7 @@ export const PageRouter = () => (
       <Route path="/dashboard/processes/new" element={<CreateProcess />} />
       <Route path="/dashboard/processes/:processId" element={<ProcessDetail />} />
       <Route path="/dashboard/patients" element={<Patients />} />
-      <Route path="/dashboard/patients/new" element={<PatientForm />} />
+      <Route path="/dashboard/patients/new" element={<Navigate to="/dashboard/patients" replace />} />
       <Route path="/dashboard/patients/:patientId" element={<PatientDetail />} />
       <Route path="/dashboard/patients/:patientId/edit" element={<PatientForm />} />
       <Route path="/dashboard/users" element={<Users />} />

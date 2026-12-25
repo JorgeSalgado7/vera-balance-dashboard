@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { locales } from '../../../locales'
 import type { Patient, PatientInput } from '../domain/entities/patient'
-import { createPatient, getPatient, updatePatient } from '../patients.composition'
+import { getPatient, updatePatient } from '../patients.composition'
 
 export const usePatientForm = (id?: string) => {
   const [patient, setPatient] = useState<Patient | null>(null)
@@ -19,9 +19,9 @@ export const usePatientForm = (id?: string) => {
     return () => { active = false }
   }, [id])
   const submit = async (input: PatientInput) => {
-    if (pending || loading || loadError) return false
+    if (!id || pending || loading || loadError) return false
     setPending(true); setError('')
-    try { if (id) await updatePatient.execute(id, input); else await createPatient.execute(input); return true }
+    try { await updatePatient.execute(id, input); return true }
     catch (failure) { setError(failure instanceof Error ? failure.message : locales.api.requestError); return false }
     finally { setPending(false) }
   }

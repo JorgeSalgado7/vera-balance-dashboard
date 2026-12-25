@@ -1,18 +1,89 @@
 @use '../../../ui/scss/theme/theme';
 
 .vb-patients {
+  &__summary {
+    margin-bottom: theme.$card-padding-lg;
+  }
+  &__metrics {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 0;
+    background: theme.$white;
+    border: 1px solid theme.$sidebar-border-color;
+    border-radius: theme.$card-border-radius;
+    box-shadow: theme.$user-menu-shadow;
+    overflow: hidden;
+
+    @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: theme.$breakpoint-xl) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  &__metric {
+    padding: theme.$card-padding;
+    border: 1px solid theme.$sidebar-border-color;
+
+    dt { color: theme.$input-border-color; font-size: theme.$small-font-size; }
+    dd { display: flex; flex-wrap: wrap; align-items: center; gap: theme.$card-padding; margin: theme.$sidebar-link-row-gap 0 0; font-size: theme.$main-title-size; font-weight: theme.$heading-font-weight; }
+  }
+  &__metric-value {
+    font-size: theme.$main-title-size;
+    font-weight: theme.$heading-font-weight;
+    line-height: 1;
+  }
+  &__trend {
+    display: inline-flex;
+    align-items: center;
+    gap: theme.$sidebar-link-row-gap;
+    padding: theme.$sidebar-link-padding-inline;
+    border-radius: theme.$input-border-radius;
+    font-size: theme.$small-font-size;
+    font-weight: theme.$label-weight;
+
+    &, * { color: inherit; }
+    span { font-size: inherit; }
+    &--up { color: theme.$clinic-status-active-color; background: theme.$clinic-status-active-background-color; }
+    &--down { color: theme.$clinic-status-inactive-color; background: theme.$clinic-status-inactive-background-color; }
+    &--neutral { color: theme.$input-border-color; background: theme.$input-disabled-background-color; }
+    &--up .anticon svg, &--down .anticon svg { transform: rotate(45deg); }
+  }
+  &__card {
+    background: theme.$white;
+    border-radius: theme.$card-border-radius;
+    box-shadow: theme.$user-menu-shadow;
+    padding: theme.$card-padding;
+
+    @media (min-width: theme.$breakpoint-md) {
+      padding: theme.$card-padding-lg;
+    }
+
+    .ant-alert { margin-bottom: theme.$card-padding; }
+  }
   &__filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: theme.$card-padding;
-    margin: 0 0 theme.$sidebar-padding-block-desktop;
+    margin: 0 0 theme.$card-padding-lg;
     label { display: grid; gap: theme.$sidebar-link-row-gap; font-weight: theme.$label-weight; }
     .ant-select { width: 100%; }
   }
 }
 .vb-patient-form {
+  max-width: none;
+  width: 100%;
+
   .ant-form-item { margin-bottom: 0; }
-  &__section { border: 1px solid theme.$input-border-color; border-radius: theme.$input-border-radius; padding: theme.$card-padding; display: grid; gap: theme.$card-padding; }
+  &__section { min-width: 0; border: 1px solid theme.$input-border-color; border-radius: theme.$input-border-radius; padding: theme.$card-padding; display: grid; gap: theme.$card-padding; }
+
+  @media (min-width: theme.$breakpoint-md) {
+    form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    &__wide { grid-column: span 2; }
+    &__full, &__section, .vb-user-form__actions { grid-column: 1 / -1; }
+    &__section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: theme.$breakpoint-xl) {
+    form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &__section { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 }
 .vb-patient-detail__panel {
   background: theme.$white; border-radius: theme.$card-border-radius; padding: theme.$card-padding-lg;

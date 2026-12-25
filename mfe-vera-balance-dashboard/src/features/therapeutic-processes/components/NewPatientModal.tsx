@@ -12,7 +12,7 @@ export const NewPatientModal = ({ open, onClose, onCreated, type }: { open: bool
   const [pending, setPending] = useState(false); const [error, setError] = useState('')
   const save = async (values: PatientFormValues) => {
     if (pending) return
-    const input = mapPatientForm({ ...values, hasGuardian: type === 'child' || values.hasGuardian, hasPartner: (type === 'child' || type === 'couple') ? false : values.hasPartner })
+    const input = mapPatientForm(values, { requireGuardian: type === 'child', hidePartner: type === 'child' || type === 'couple' })
     if (type === 'child') {
       const problem = validateParticipants('child', ['new'], [{ ...input, id: 'new', createdAt: '', updatedAt: '' }])
       if (problem) { setError(problem); return }
@@ -24,7 +24,7 @@ export const NewPatientModal = ({ open, onClose, onCreated, type }: { open: bool
   }
   return <Modal title="Agregar paciente" open={open} onCancel={() => { if (!pending) { setError(''); form.resetFields(); onClose() } }} footer={null} destroyOnHidden>
     {error && <Alert type="error" showIcon message={error} />}
-    <Form form={form} layout="vertical" onFinish={save} disabled={pending} initialValues={{ hasGuardian: false, hasPartner: false }}>
+    <Form form={form} layout="vertical" onFinish={save} disabled={pending}>
       <PatientFields patient={null} requireGuardian={type === 'child'} hidePartner={type === 'child' || type === 'couple'} />
       <Button type="primary" htmlType="submit" loading={pending}>Guardar paciente</Button>
     </Form>

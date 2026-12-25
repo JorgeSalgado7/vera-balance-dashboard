@@ -41,21 +41,26 @@ export const SideMenu = ({ isOpen }: SideMenuI) => {
         <section className="vb-side-menu__group" aria-label={menu.followUp}>
           <div className="vb-side-menu__separator">{menu.followUp}</div>
           {/** THERAPEUTIC PROCESS */}
-          <Link className="vb-side-menu__link" to="" aria-label={menu.therapeuticProcess}>
+          <NavLink className={({ isActive }) => `vb-side-menu__link${isActive ? ' vb-side-menu__link--active' : ''}`} to="/dashboard/processes" aria-label={menu.therapeuticProcess}>
             <SolutionOutlined className="vb-side-menu__link--icon" />
             <span className="vb-side-menu__link--text">{menu.therapeuticProcess}</span>
-          </Link>
+          </NavLink>
           {/** PATIENTS */}
-          <Link className="vb-side-menu__link" to="" aria-label={menu.patients}>
+          <NavLink className={({ isActive }) => `vb-side-menu__link${isActive ? ' vb-side-menu__link--active' : ''}`} to="/dashboard/patients" aria-label={menu.patients}>
             <TeamOutlined className="vb-side-menu__link--icon" />
             <span className="vb-side-menu__link--text">{menu.patients}</span>
-          </Link>
+          </NavLink>
         </section>
 
 
         {/** SETTINGS */}
         <section className="vb-side-menu__group" aria-label={menu.settings}>
           <div className="vb-side-menu__separator">{menu.settings}</div>
+
+          <NavLink className={({ isActive }) => `vb-side-menu__link${isActive ? ' vb-side-menu__link--active' : ''}`} to="/dashboard/users" aria-label={menu.users}>
+            <TeamOutlined className="vb-side-menu__link--icon" />
+            <span className="vb-side-menu__link--text">{menu.users}</span>
+          </NavLink>
 
           {/** MY PROFILE */}
           <Link className="vb-side-menu__link" to="" aria-label={menu.profile}>

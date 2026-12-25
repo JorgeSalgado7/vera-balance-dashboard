@@ -5,7 +5,6 @@ export interface AuthSession {
     id: string
     name: string
     email: string
-    role: 'admin' | 'clinic' | 'therapist'
-    clinic: string | null
+    role: 'admin' | 'therapist'
   }
 }

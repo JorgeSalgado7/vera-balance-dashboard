@@ -1,0 +1,13 @@
+@use '../../../ui/scss/theme/theme';
+.vb-processes {
+  padding-bottom: theme.$sidebar-padding-block-desktop;
+  > a { color: theme.$primary-button-hover-color; }
+  &__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: theme.$card-padding; }
+  &__card, &__record { background: theme.$white; border: 1px solid theme.$sidebar-border-color; border-radius: theme.$card-border-radius; padding: theme.$card-padding-lg; box-shadow: theme.$user-menu-shadow; overflow-wrap: anywhere; }
+  &__card h2, &__record h3 { font-size: theme.$font-size; }
+  &__records { margin-top: theme.$card-padding-lg; display: grid; gap: theme.$card-padding; }
+  &__section-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: theme.$card-padding; }
+  &__homeworks { border-top: 1px solid theme.$sidebar-border-color; margin-top: theme.$card-padding; padding-top: theme.$card-padding; }
+  &__homeworks ul { padding-left: theme.$card-padding; }
+}
+.vb-process-form { .ant-form-item { margin-bottom: 0; } &__hint { margin: 0; color: theme.$input-border-color; } }

@@ -1,0 +1,23 @@
+@use '../../../ui/scss/theme/theme';
+
+.vb-patients {
+  &__filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: theme.$card-padding;
+    margin: 0 0 theme.$sidebar-padding-block-desktop;
+    label { display: grid; gap: theme.$sidebar-link-row-gap; font-weight: theme.$label-weight; }
+    .ant-select { width: 100%; }
+  }
+}
+.vb-patient-form {
+  .ant-form-item { margin-bottom: 0; }
+  &__section { border: 1px solid theme.$input-border-color; border-radius: theme.$input-border-radius; padding: theme.$card-padding; display: grid; gap: theme.$card-padding; }
+}
+.vb-patient-detail__panel {
+  background: theme.$white; border-radius: theme.$card-border-radius; padding: theme.$card-padding-lg;
+  box-shadow: theme.$user-menu-shadow; margin-bottom: theme.$card-padding;
+  dl { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: theme.$sidebar-link-row-gap theme.$card-padding; }
+  dt { font-weight: theme.$label-weight; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+}

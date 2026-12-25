@@ -13,12 +13,11 @@ export const loadSession = (): AuthSession | null => {
     if ('id' in user && typeof user.id === 'string' &&
       'name' in user && typeof user.name === 'string' &&
       'email' in user && typeof user.email === 'string' &&
-      'role' in user && (user.role === 'admin' || user.role === 'clinic' || user.role === 'therapist') &&
-      'clinic' in user && (user.clinic === null || typeof user.clinic === 'string')) {
+      'role' in user && (user.role === 'admin' || user.role === 'therapist')) {
       return {
         accessToken: value.accessToken,
         refreshToken: value.refreshToken,
-        user: { id: user.id, name: user.name, email: user.email, role: user.role, clinic: user.clinic },
+        user: { id: user.id, name: user.name, email: user.email, role: user.role },
       }
     }
   }

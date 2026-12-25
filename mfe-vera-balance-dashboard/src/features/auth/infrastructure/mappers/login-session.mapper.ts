@@ -12,13 +12,12 @@ export const mapLoginSession = (data: unknown): AuthSession => {
   if (!('id' in user) || typeof user.id !== 'string'
     || !('name' in user) || typeof user.name !== 'string'
     || !('email' in user) || typeof user.email !== 'string'
-    || !('role' in user) || (user.role !== 'admin' && user.role !== 'clinic' && user.role !== 'therapist')
-    || !('clinic' in user) || (user.clinic !== null && typeof user.clinic !== 'string')) {
+    || !('role' in user) || (user.role !== 'admin' && user.role !== 'therapist')) {
     throw new Error(locales.api.requestError)
   }
   return {
     accessToken: data.access_token,
     refreshToken: data.refresh_token,
-    user: { id: user.id, name: user.name, email: user.email, role: user.role, clinic: user.clinic },
+    user: { id: user.id, name: user.name, email: user.email, role: user.role },
   }
 }

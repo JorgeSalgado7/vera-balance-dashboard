@@ -5,6 +5,7 @@ export const sideMenu = {
   therapeuticProcess: 'Proceso terapéutico',
   patients: 'Pacientes',
   settings: 'Configuración',
+  users: 'Usuarios',
   profile: 'Mi perfil',
   help: 'Ayuda',
   logout: 'Cerrar sesión',

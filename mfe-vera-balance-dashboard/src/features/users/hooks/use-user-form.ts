@@ -5,7 +5,7 @@ import { validateUser } from '../domain/validation/validate-user'
 import { createUser, getUser, updateUser } from '../users.composition'
 
 const initial = { name: '', email: '', professionalLicense: '', role: 'therapist' as UserRole, password: '' }
-export const useUserForm = (id?: string) => {
+export const useUserForm = (id?: string, canEditRestrictedFields = false) => {
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(Boolean(id))
@@ -35,8 +35,8 @@ export const useUserForm = (id?: string) => {
     if (Object.keys(nextErrors).length) return false
     setPending(true); setError('')
     try {
-      if (id) await updateUser.execute(id, input)
-      else await createUser.execute({ ...input, role: 'therapist', password: values.password })
+      if (id) await updateUser.execute(id, canEditRestrictedFields ? input : { name: input.name, professionalLicense: input.professionalLicense })
+      else await createUser.execute({ ...input, role: canEditRestrictedFields ? input.role : 'therapist', password: values.password })
       setValues(initial)
       return true
     } catch (failure) { setError(failure instanceof Error ? failure.message : locales.api.requestError); return false }

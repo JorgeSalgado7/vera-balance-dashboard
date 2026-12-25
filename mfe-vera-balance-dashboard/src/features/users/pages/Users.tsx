@@ -12,7 +12,7 @@ export const Users = () => {
   return <DashbaordLayout pageTitle="Usuarios">
     <section className="vb-users" aria-label="Usuarios">
       <div className="vb-users__heading"><div><h1>Usuarios</h1><p>Administra los usuarios de Vera Balance.</p></div>
-        <Link to="/dashboard/users/new"><Button type="primary" icon={<PlusOutlined />}>Agregar terapeuta</Button></Link>
+        <Link to="/dashboard/users/new"><Button type="primary" icon={<PlusOutlined />}>Agregar usuario</Button></Link>
       </div>
       {loading ? <div className="vb-users__state"><Spin size="large" tip="Cargando usuarios"><div className="vb-users__spinner" /></Spin></div> :
         error && users.length === 0 ? <div className="vb-users__state"><p>No fue posible cargar los usuarios.</p><Button icon={<ReloadOutlined />} onClick={() => void load()}>Reintentar</Button></div> :

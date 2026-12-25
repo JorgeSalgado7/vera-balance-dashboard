@@ -1,3 +1,4 @@
+@use 'sass:color';
 @use '../../../ui/scss/theme/theme';
 
 .vb-users {
@@ -61,6 +62,70 @@
     gap: theme.$sidebar-link-row-gap;
     margin-top: theme.$card-padding;
   }
+
+  &--user {
+    padding-top: theme.$sidebar-padding-block-desktop + theme.$card-padding;
+
+    .vb-user-card__avatar {
+      width: theme.$header-logo-size * 2;
+      height: theme.$header-logo-size * 2;
+      font-size: theme.$h3-font-size;
+    }
+
+    .vb-user-card__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .vb-user-card__status-button:not(:disabled) {
+      background-color: theme.$white;
+      border-color: theme.$primary-color;
+      color: theme.$primary-button-hover-color;
+
+      &:hover {
+        background-color: color.scale(theme.$secondary-color, $lightness: 75%);
+        border-color: theme.$primary-button-hover-color;
+        color: theme.$primary-button-hover-color;
+      }
+
+      span { color: inherit; }
+    }
+
+    .vb-user-card__password-link {
+      display: block;
+      width: 100%;
+
+      .ant-btn {
+        width: 100%;
+      }
+
+      .ant-btn:not(:disabled) {
+        background-color: color.scale(theme.$secondary-color, $lightness: 55%);
+        border-color: theme.$primary-color;
+        color: theme.$primary-button-hover-color;
+
+        &:hover {
+          background-color: color.scale(theme.$secondary-color, $lightness: 30%);
+          border-color: theme.$primary-button-hover-color;
+          color: theme.$primary-button-hover-color;
+        }
+
+        span { color: inherit; }
+      }
+    }
+
+    .ant-tag {
+      margin-inline-end: 0;
+    }
+  }
+
+  &__top-actions {
+    position: absolute;
+    top: theme.$card-padding;
+    inset-inline: theme.$card-padding;
+    display: flex;
+    justify-content: space-between;
+  }
 }
 
 .vb-user-form {
@@ -78,4 +143,15 @@
   }
   &__field { display: grid; gap: theme.$sidebar-link-row-gap; font-weight: theme.$label-weight; }
   &__actions { display: flex; flex-wrap: wrap; gap: theme.$card-padding; margin-top: theme.$sidebar-link-row-gap; }
+  &__hint { display: block; margin-top: theme.$sidebar-link-row-gap; color: theme.$input-border-color; font-size: theme.$small-font-size; font-weight: theme.$font-weight; }
+
+  &--account {
+    max-width: none;
+    width: 100%;
+
+    @media (min-width: theme.$breakpoint-md) {
+      form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .vb-user-form__actions { grid-column: 1 / -1; }
+    }
+  }
 }

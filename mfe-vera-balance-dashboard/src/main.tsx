@@ -13,6 +13,6 @@ createRoot(document.getElementById('root')!).render(
       <AntDesignProvider>
         <PageRouter />
       </AntDesignProvider>
-    </Provider>
+    </Provider> 
   </StrictMode>,
 )

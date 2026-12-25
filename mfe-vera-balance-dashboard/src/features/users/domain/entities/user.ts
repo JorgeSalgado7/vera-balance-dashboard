@@ -13,5 +13,5 @@ export interface User {
 }
 
 export interface CreateUserInput { name: string; email: string; password: string; professionalLicense: string; role: UserRole }
-export interface UpdateUserInput { name: string; email: string; professionalLicense: string; role: UserRole }
+export interface UpdateUserInput { name: string; email?: string; professionalLicense: string; role?: UserRole }
 export interface ChangePasswordInput { currentPassword: string; password: string; confirmation: string }

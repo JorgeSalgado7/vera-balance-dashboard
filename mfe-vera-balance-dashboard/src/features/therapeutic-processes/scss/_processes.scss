@@ -1,13 +1,126 @@
 @use '../../../ui/scss/theme/theme';
 .vb-processes {
   padding-bottom: theme.$sidebar-padding-block-desktop;
+  &__summary { margin-bottom: theme.$card-padding-lg; }
+  &__metrics {
+    display: grid; grid-template-columns: 1fr; margin: 0; background: theme.$white; border: 1px solid theme.$sidebar-border-color;
+    border-radius: theme.$card-border-radius; box-shadow: theme.$user-menu-shadow; overflow: hidden;
+    @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  &__metric {
+    padding: theme.$card-padding; border: 1px solid theme.$sidebar-border-color;
+    dt { color: theme.$input-border-color; font-size: theme.$small-font-size; }
+    dd { margin: theme.$sidebar-link-row-gap 0 0; font-size: theme.$main-title-size; font-weight: theme.$heading-font-weight; }
+  }
+  &__session-metrics {
+    @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: theme.$breakpoint-xl) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  &__table-card {
+    background: theme.$white; border-radius: theme.$card-border-radius; box-shadow: theme.$user-menu-shadow; padding: theme.$card-padding;
+    @media (min-width: theme.$breakpoint-md) { padding: theme.$card-padding-lg; }
+  }
+  &__filters {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: theme.$card-padding; margin: 0 0 theme.$card-padding-lg;
+    label { display: grid; gap: theme.$sidebar-link-row-gap; font-weight: theme.$label-weight; }
+    .ant-select { width: 100%; }
+  }
   > a { color: theme.$primary-button-hover-color; }
   &__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: theme.$card-padding; }
+  &__detail-grid { display: grid; grid-template-columns: 1fr; gap: theme.$card-padding; @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   &__card, &__record { background: theme.$white; border: 1px solid theme.$sidebar-border-color; border-radius: theme.$card-border-radius; padding: theme.$card-padding-lg; box-shadow: theme.$user-menu-shadow; overflow-wrap: anywhere; }
   &__card h2, &__record h3 { font-size: theme.$font-size; }
+  &__info-form {
+    display: grid; grid-template-columns: 1fr; gap: theme.$card-padding; margin-top: theme.$card-padding;
+    @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: theme.$breakpoint-xl) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ant-form-item { min-width: 0; margin-bottom: 0; }
+  }
+  &__info-wide, &__info-actions { grid-column: 1 / -1; }
+  &__info-view {
+    display: grid; grid-template-columns: 1fr; gap: theme.$card-padding; margin: theme.$card-padding 0 0;
+    @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: theme.$breakpoint-xl) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    dt { color: theme.$input-border-color; font-size: theme.$small-font-size; }
+    dd { margin: theme.$sidebar-link-row-gap 0 0; white-space: pre-wrap; }
+  }
+  &__info-actions { display: flex; flex-wrap: wrap; gap: theme.$card-padding; }
   &__records { margin-top: theme.$card-padding-lg; display: grid; gap: theme.$card-padding; }
   &__section-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: theme.$card-padding; }
   &__homeworks { border-top: 1px solid theme.$sidebar-border-color; margin-top: theme.$card-padding; padding-top: theme.$card-padding; }
   &__homeworks ul { padding-left: theme.$card-padding; }
 }
-.vb-process-form { .ant-form-item { margin-bottom: 0; } &__hint { margin: 0; color: theme.$input-border-color; } }
+
+.vb-new-patient-modal {
+  &__form, .vb-patient-form__section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: theme.$card-padding;
+
+    @media (min-width: theme.$breakpoint-md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ant-form-item { min-width: 0; margin-bottom: 0; }
+  .vb-patient-form__wide, .vb-patient-form__section, &__submit { grid-column: 1 / -1; }
+  .vb-patient-form__section { min-width: 0; }
+  &__submit { justify-self: start; }
+}
+.vb-process-form {
+  max-width: none;
+  width: 100%;
+
+  .ant-form-item { margin-bottom: 0; }
+  &__hint { margin: 0; color: theme.$input-border-color; }
+  &__validation { margin: 0; color: theme.$error-color; }
+  &__timeline { list-style: none; margin: 0; padding: 0; }
+  &__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: theme.$button-height minmax(0, 1fr);
+    gap: theme.$card-padding;
+    padding-bottom: theme.$card-padding-lg;
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: theme.$button-height;
+      bottom: 0;
+      left: calc(#{theme.$button-height} / 2);
+      width: 1px;
+      background: theme.$secondary-color;
+    }
+
+    &:last-child { padding-bottom: 0; }
+  }
+  &__step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: theme.$button-height;
+    height: theme.$button-height;
+    border-radius: 50%;
+    background: theme.$primary-color;
+    color: theme.$white;
+    font-weight: theme.$heading-font-weight;
+  }
+  &__step-content {
+    min-width: 0;
+    display: grid;
+    gap: theme.$card-padding;
+    align-content: start;
+
+    h2 { margin: 0; font-size: theme.$font-size; line-height: theme.$button-height; }
+    > .ant-btn { justify-self: start; }
+  }
+  &__details {
+    display: grid;
+    gap: theme.$card-padding;
+
+    @media (min-width: theme.$breakpoint-md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  &__first-time { grid-column: 1 / -1; }
+}

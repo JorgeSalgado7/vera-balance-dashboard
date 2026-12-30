@@ -1,0 +1,24 @@
+@use '../theme/theme';
+
+.vb-modal {
+  --vb-modal-width: calc(100vw - #{theme.$card-padding * 2});
+  max-width: calc(100vw - #{theme.$card-padding * 2});
+
+  @media (min-width: theme.$breakpoint-md) { --vb-modal-width: 70vw; }
+
+  .ant-modal-body {
+    max-height: calc(100vh - #{theme.$header-height + theme.$card-padding * 2});
+    overflow-y: auto;
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: theme.$card-padding;
+    @media (min-width: theme.$breakpoint-md) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: theme.$breakpoint-xl) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ant-form-item { min-width: 0; margin-bottom: 0; }
+    > .ant-btn { grid-column: 1 / -1; justify-self: start; }
+  }
+  &__wide { grid-column: 1 / -1; }
+}

@@ -6,3 +6,4 @@ export interface TherapeuticProcess {
   status: ProcessStatus; created_at: string; updated_at: string
 }
 export interface CreateProcessInput { therapy_type: string; therapist: string; patients: string[]; is_first_time: boolean; consultation_reason: string; goals: string; status: ProcessStatus }
+export type UpdateProcessInput = Partial<Omit<CreateProcessInput, 'status'>>
